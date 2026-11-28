@@ -93,10 +93,15 @@ async function getPayoutOptions(user:any, body:Record<string,any>) {
     try { banks=await flutterwaveBanks(country); }
     catch(error) { bankDirectoryAvailable=false; console.warn("[Dense payouts] Bank lookup unavailable for",country,error); }
   }
-  const bankOptions=banks.filter(b=>{
-    const type=String(b.provider_type||b.type||"").toLowerCase();
-    return !type || type.includes("bank");
-  }).map(b=>({id:String(b.id||""),code:String(b.code||""),name:String(b.name||""),hasBranches:!!b.has_branches})).filter(b=>b.code&&b.name);
+  // Flutterwave's provider-inclusive directory may contain traditional banks,
+  // digital/fintech banks and other payout institutions. Keep every selectable
+  // institution with a usable code; filtering to provider_type "bank" hides
+  // fintech options that creators may actually use.
+  const bankOptions=banks.map(b=>{
+    const type=String(b.provider_type||b.type||"").trim();
+    const name=String(b.name||"").trim();
+    return {id:String(b.id||""),code:String(b.code||""),name,providerType:type,hasBranches:!!b.has_branches};
+  }).filter(b=>b.code&&b.name);
   if(route.bank && !bankOptions.length) bankDirectoryAvailable=false;
   const methods:string[]=[];
   if(route.bank) methods.push("bank");
