@@ -69,7 +69,7 @@ body{font-size:12px;background:#fff;min-height:100dvh}
 body.admin-locked>.top{display:none}
 .top>.brand .artistic-brand{font-size:10px;letter-spacing:.13em}
 .top>.brand .artistic-expression-svg{width:25px;height:25px;flex-basis:25px}
-body.admin-open .top>.iconbtn{visibility:hidden;pointer-events:none}
+body.admin-menu-open .top>.iconbtn{visibility:hidden;pointer-events:none}
 .veil{inset:0;z-index:29;background:#0005}
 .drawer{position:fixed;z-index:31;top:0;bottom:0;left:0;width:min(310px,88vw);max-height:100dvh;background:#fff;border-right:1px solid #eee;box-shadow:12px 0 35px #0000000b;transform:translateX(-102%);transition:transform .22s ease;overflow-y:auto;overscroll-behavior:contain;padding:20px 15px calc(18px + env(safe-area-inset-bottom))}
 .drawer.open{transform:translateX(0)}
@@ -222,7 +222,7 @@ $('adminCountrySelect')?.addEventListener('change',()=>saveAdminCountry().catch(
 window.addEventListener('artistic-country-tools-ready',()=>{if(window.ArtisticCountryTools)window.ArtisticCountryTools.populateSelect($('adminCountrySelect'),window.ArtisticCountry?.code||'');});
 async function openApp(){document.body.classList.remove('admin-locked');$('gate').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('sessionLabel').textContent='SECURE ADMIN SESSION';const notice=$('adminLoadNotice');if(notice){notice.classList.add('hidden');notice.textContent='';}try{await refreshAll();await loadAdminCountry();startHealthAutoMonitor();runSystemHealthCheck();}catch(err){console.error('[Dense Admin] Initial data load failed:',err);if(notice){notice.textContent='You are signed in as an administrator, but some dashboard data could not be loaded: '+(err?.message||'Unknown backend error')+'. Use Refresh data to retry.';notice.classList.remove('hidden');}else{alert('Admin sign-in succeeded, but dashboard data failed to load: '+(err?.message||'Unknown backend error'));}}}
 $('logout').onclick=async()=>{try{if(client)await client.auth.signOut();}catch(e){console.error(e)}adminUser=null;document.body.classList.add('admin-locked');$('app').classList.add('hidden');$('gate').classList.remove('hidden');$('adminPass').value='';$('logout').classList.add('hidden');adminModeSet('signin');};
-function toggleDrawer(force){const open=typeof force==='boolean'?force:!$('drawer').classList.contains('open');$('drawer').classList.toggle('open',open);$('veil').classList.toggle('open',open);$('menuToggle').setAttribute('aria-expanded',String(open));}
+function toggleDrawer(force){const open=typeof force==='boolean'?force:!$('drawer').classList.contains('open');$('drawer').classList.toggle('open',open);$('veil').classList.toggle('open',open);document.body.classList.toggle('admin-menu-open',open);$('menuToggle').setAttribute('aria-expanded',String(open));}
 $('menuToggle').onclick=()=>toggleDrawer();$('veil').onclick=()=>toggleDrawer(false);
 function show(view){activeView=view;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));toggleDrawer(false);renderView(view);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
