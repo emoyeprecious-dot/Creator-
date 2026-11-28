@@ -88,19 +88,20 @@ async function getPayoutOptions(user:any, body:Record<string,any>) {
   const route=FLW_PAYOUT_ROUTES[country];
   if(!route) return {ok:true,directSupported:false,supportedCountries:payoutCountryList()};
   let banks:Record<string,any>[]=[];
+  let bankDirectoryAvailable=true;
   if(route.bank) {
     try { banks=await flutterwaveBanks(country); }
-    catch(error) { console.warn("[Dense payouts] Bank lookup unavailable for",country,error); }
+    catch(error) { bankDirectoryAvailable=false; console.warn("[Dense payouts] Bank lookup unavailable for",country,error); }
   }
   const bankOptions=banks.filter(b=>{
     const type=String(b.provider_type||b.type||"").toLowerCase();
     return !type || type.includes("bank");
   }).map(b=>({id:String(b.id||""),code:String(b.code||""),name:String(b.name||""),hasBranches:!!b.has_branches})).filter(b=>b.code&&b.name);
+  if(route.bank && !bankOptions.length) bankDirectoryAvailable=false;
   const methods:string[]=[];
-  if(route.bank && bankOptions.length) methods.push("bank");
+  if(route.bank) methods.push("bank");
   if(route.mobile.length) methods.push("mobile_money");
-  if(!methods.length) return {ok:true,directSupported:false,supportedCountries:payoutCountryList().filter(x=>x.country!==country)};
-  return {ok:true,directSupported:true,country,currency:route.currency,methods,banks:bankOptions,mobileNetworks:route.mobile,
+  return {ok:true,directSupported:true,country,currency:route.currency,methods,banks:bankOptions,mobileNetworks:route.mobile,bankDirectoryAvailable,
     requirements:{swiftCode:country==="US"||route.currency==="EUR",routingNumber:country==="US"}};
 
 }
