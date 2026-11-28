@@ -393,7 +393,7 @@ $('saveSettings').onclick=async()=>{const b=$('saveSettings'),buttonLabel=b.text
 async function verifyPayoutAccount(){
  const method=$('payoutMethod').value,number=$('payoutAccountNumber').value.trim(),country=payoutUiState.destinationCountry;
  $('payoutAccountName').value='';payoutUiState.verifiedAccount=false;
- if(method!=='bank'||!number||!country)return;
+ if(!['bank','mobile_money'].includes(method)||!number||!country)return;
  const bankCode=method==='mobile_money'?$('payoutNetwork').value:($('payoutBank').value||'');
  $('payoutSetupState').textContent='Verifying account with Flutterwave…';
  try{
