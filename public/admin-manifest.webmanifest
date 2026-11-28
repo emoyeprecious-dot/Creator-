@@ -1,15 +1,11 @@
 {
   "id": "/admin/",
-  "name": "Admin Panel",
-  "short_name": "Admin Panel",
-  "description": "Administration panel.",
-  "start_url": "/admin/?dense=admin-v6",
+  "name": "Dense Admin",
+  "short_name": "Admin",
+  "description": "Dense administration workspace.",
+  "start_url": "/admin/",
   "scope": "/admin/",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
