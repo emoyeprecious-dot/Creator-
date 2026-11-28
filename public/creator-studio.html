@@ -411,6 +411,7 @@ async function verifyPayoutAccount(){
   $('payoutSetupState').textContent=error.message||'Account verification failed. Check the account number and bank.';
  }
 }
+$('payoutAccountNumber').addEventListener('input',()=>{payoutUiState.verifiedAccount=false;$('payoutAccountName').value='';});
 $('payoutAccountNumber').addEventListener('blur',()=>{if(payoutUiState.verifyTimer)clearTimeout(payoutUiState.verifyTimer);verifyPayoutAccount();});
 $('payoutBank').addEventListener('change',()=>{if($('payoutAccountNumber').value.trim())verifyPayoutAccount();});
 $('payoutMethod').addEventListener('change',()=>{payoutUiState.verifiedAccount=false;payoutUiState.bankNeedsSelection=false;$('payoutAccountName').value='';updatePayoutMethodFields();if($('payoutMethod').value==='bank'&&$('payoutAccountNumber').value.trim())verifyPayoutAccount();});
