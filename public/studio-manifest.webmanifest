@@ -1,15 +1,11 @@
 {
   "id": "/creator-studio/",
-  "name": "Creator Studio",
+  "name": "Dense Studio",
   "short_name": "Studio",
-  "description": "Manage your creator profile and creations.",
+  "description": "Dense creator workspace.",
   "start_url": "/creator-studio/",
   "scope": "/creator-studio/",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
