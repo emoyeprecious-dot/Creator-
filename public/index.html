@@ -88,7 +88,7 @@
 })();
 </script>
 <script src="/pwa-install.js" defer></script>
-</head>
+<style>html.dense-language-pending body{visibility:hidden}</style><script>(function(){try{var code='';var pref=JSON.parse(localStorage.getItem('dense_language_preference_v1')||'null');if(pref&&pref.manual)code=pref.code||'';if(code&&/^[a-z]{2,3}$/.test(code)&&code!=='en'){window.DenseLanguage={code:code,name:code,manual:true};document.documentElement.lang=code;document.documentElement.dir=['ar','he','fa','ur'].includes(code)?'rtl':'ltr';document.documentElement.classList.add('dense-language-pending');window.addEventListener('dense-language-ready',function(){document.documentElement.classList.remove('dense-language-pending')},{once:true});setTimeout(function(){document.documentElement.classList.remove('dense-language-pending')},15000);}}catch(e){}})();</script></head>
 <body>
 <header class="topbar">
  <div class="top-left-controls">
