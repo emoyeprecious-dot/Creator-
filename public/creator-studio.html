@@ -65,7 +65,7 @@ function money(v,currency){const cur=currency||window.ArtisticCountryTools?.curr
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));$('saveState').textContent='Saving…';refreshDashboard();const run=async()=>{if(!window.creatorStudioRemoteReady&&document.readyState!=='complete')await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));if(!window.creatorStudioRemoteReady)throw new Error('Connection is still starting. Refresh and try again.');await window.creatorStudioRemoteReady;await persistStudioRemote();$('saveState').textContent='Saved';};window.__studioSaveQueue=(window.__studioSaveQueue||Promise.resolve()).catch(()=>{}).then(run);window.__studioSaveQueue.catch(e=>{console.error('[Studio cloud save]',e);$('saveState').textContent='Cloud save failed: '+(e.message||'Please retry');});return true}catch(e){window.denseFeedback('Browser storage is full. Remove some large uploads and try again.');return false}}
 async function studioRemoteContext(){const auth=await window.creatorAuthReady;const result=await auth.requireCreator();if(!result)throw new Error('Creator session expired. Sign in again.');return {client:auth.client,user:result.user};}
 async function callPaymentBackend(action,payload={}){const {client}=await studioRemoteContext();const {data:{session},error}=await client.auth.getSession();if(error)throw error;if(!session?.access_token)throw new Error('Your creator session has expired. Sign in again.');const response=await fetch('https://mevzzvpddflbduavwggo.supabase.co/functions/v1/flutterwave-payments',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.creatorSupabase.config.publishableKey},body:JSON.stringify({action,...payload})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'The payment service could not complete this request.');return {result};}
-const payoutUiState={options:null,destinationCountry:"",residenceCountry:"",saved:null,verifiedAccount:false,verifyTimer:null};
+const payoutUiState={options:null,destinationCountry:"",residenceCountry:"",saved:null,verifiedAccount:false,verifyTimer:null,bankNeedsSelection:false};
 function fillPayoutCountrySelect(select,selectedCode){
  const countries=window.ArtisticCountryTools?.countries||[];
  select.innerHTML='<option value="">Select country</option>'+countries.map(c=>'<option value="'+esc(c.code)+'">'+esc(c.name)+'</option>').join('');
@@ -78,7 +78,7 @@ function updatePayoutMethodFields(){
  const method=$('payoutMethod').value,opts=payoutUiState.options||{},country=payoutUiState.destinationCountry;
  const bank=opts.banks?.find(x=>x.code===$('payoutBank').value);
  const bankReady=!!opts.bankDirectoryAvailable || (opts.banks||[]).length>0;
- $('payoutBankWrap').hidden=method!=='bank';$('payoutBank').required=method==='bank'&&bankReady;$('payoutBank').disabled=method!=='bank'||!bankReady;
+ $('payoutBankWrap').hidden=method!=='bank'||!payoutUiState.bankNeedsSelection;$('payoutBank').required=method==='bank'&&payoutUiState.bankNeedsSelection&&bankReady;$('payoutBank').disabled=method!=='bank'||!payoutUiState.bankNeedsSelection||!bankReady;
  $('payoutNetworkWrap').hidden=method!=='mobile_money';$('payoutNetwork').required=method==='mobile_money';
  $('payoutAccountNumberLabel').textContent=method==='mobile_money'?'Mobile number with country code':(country==='CI'?'IBAN / account number':'Account number / IBAN');
  $('payoutBranchWrap').hidden=method!=='bank'||!bank?.hasBranches;$('payoutBranchCode').required=method==='bank'&&!!bank?.hasBranches;
@@ -394,26 +394,26 @@ async function verifyPayoutAccount(){
  const method=$('payoutMethod').value,number=$('payoutAccountNumber').value.trim(),country=payoutUiState.destinationCountry;
  $('payoutAccountName').value='';payoutUiState.verifiedAccount=false;
  if(method!=='bank'||!number||!country)return;
- const bankCode=$('payoutBank').value||'';
+ const bankCode=method==='mobile_money'?$('payoutNetwork').value:($('payoutBank').value||'');
  $('payoutSetupState').textContent='Verifying account with Flutterwave…';
  try{
-  const {result}=await callPaymentBackend('resolve-payout-account',{country,accountNumber:number,bankCode});
+  const {result}=await callPaymentBackend('resolve-payout-account',{country,accountNumber:number,bankCode,method});
   if(result.requiresBankSelection){
-   $('payoutBankWrap').hidden=false;
+   payoutUiState.bankNeedsSelection=true;$('payoutBankWrap').hidden=false;
    $('payoutSetupState').textContent='Enter your account number first. Choose your bank only because Flutterwave needs its bank code to verify this account.';
    return;
   }
   $('payoutAccountName').value=result.accountName||'';
-  payoutUiState.verifiedAccount=!!result.verified;
+  payoutUiState.bankNeedsSelection=false;$('payoutBankWrap').hidden=true;payoutUiState.verifiedAccount=!!result.verified;
   $('payoutSetupState').textContent=result.verified?'Verified by Flutterwave · '+(result.bankName||'Bank account'):'Flutterwave could not verify this account.';
  }catch(error){
-  $('payoutBankWrap').hidden=false;
+  payoutUiState.bankNeedsSelection=true;$('payoutBankWrap').hidden=false;
   $('payoutSetupState').textContent=error.message||'Account verification failed. Check the account number and bank.';
  }
 }
 $('payoutAccountNumber').addEventListener('blur',()=>{if(payoutUiState.verifyTimer)clearTimeout(payoutUiState.verifyTimer);verifyPayoutAccount();});
 $('payoutBank').addEventListener('change',()=>{if($('payoutAccountNumber').value.trim())verifyPayoutAccount();});
-$('payoutMethod').addEventListener('change',()=>{payoutUiState.verifiedAccount=false;$('payoutAccountName').value='';updatePayoutMethodFields();if($('payoutMethod').value==='bank'&&$('payoutAccountNumber').value.trim())verifyPayoutAccount();});
+$('payoutMethod').addEventListener('change',()=>{payoutUiState.verifiedAccount=false;payoutUiState.bankNeedsSelection=false;$('payoutAccountName').value='';updatePayoutMethodFields();if($('payoutMethod').value==='bank'&&$('payoutAccountNumber').value.trim())verifyPayoutAccount();});
 $('payoutForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,button=f.querySelector('button'),buttonLabel=button?.textContent||'';if(button?.disabled)return;if(button){button.disabled=true;button.textContent='Saving…';}$('payoutSaveState').textContent='';try{const method=$('payoutMethod').value,bankOption=payoutUiState.options?.banks?.find(x=>x.code===$('payoutBank').value);if(method==='bank'&&(!bankOption||payoutUiState.options?.bankDirectoryAvailable===false))throw new Error('Flutterwave bank details are not available for this country right now. Please try again later.');if(method==='bank'&&!payoutUiState.verifiedAccount)throw new Error('Verify your bank account with Flutterwave before saving.');const payload={residenceCountry:$('payoutResidenceCountry').value,payoutCountry:payoutUiState.destinationCountry,method,accountName:'',accountNumber:$('payoutAccountNumber').value.trim(),currency:payoutUiState.options?.currency,bank:bankOption?.name||'',bankCode:method==='bank'?$('payoutBank').value:$('payoutNetwork').value,branchCode:$('payoutBranchCode').value.trim(),swiftCode:$('payoutSwiftCode').value.trim(),routingNumber:$('payoutRoutingNumber').value.trim(),mobileNetwork:$('payoutNetwork').value,firstName:$('payoutFirstName').value.trim(),lastName:$('payoutLastName').value.trim(),email:$('payoutEmail').value.trim(),mobileNumber:$('payoutMobileNumber').value.trim(),recipientAddress:$('payoutRecipientAddress').value.trim(),agreementAccepted:f.elements.agreement.checked};await callPaymentBackend('save-payout-account',payload);$('payoutSaveState').textContent='Payout details saved.';await loadCreatorFinance();}catch(error){$('payoutSaveState').textContent=error.message||'Could not save payout details.';}finally{if(button){button.disabled=false;button.textContent=buttonLabel;}}});
 $('requestPayoutBtn').addEventListener('click',async()=>{const b=$('requestPayoutBtn'),buttonLabel=b.textContent;if(b.disabled)return;b.disabled=true;b.textContent='Requesting payout…';$('payoutRequestState').textContent='Submitting payout request…';try{const {result}=await callPaymentBackend('request-payout');$('payoutRequestState').textContent='Payout request submitted: '+Number(result.payout.amount).toLocaleString('en-NG')+' '+result.payout.currency+'.';await loadCreatorFinance();}catch(error){$('payoutRequestState').textContent=error.message||'Could not request payout.';}finally{b.disabled=false;b.textContent=buttonLabel;}});
 $('refreshFinance').addEventListener('click',loadCreatorFinance);
