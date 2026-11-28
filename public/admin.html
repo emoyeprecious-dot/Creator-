@@ -428,4 +428,4 @@ adminModeSet(new URLSearchParams(location.search).get('mode')==='new-password'?'
  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay.classList.contains('open'))close();});
 })();
-</script></body></html>
+</script><script>/* Dense PWA update registration: also runs inside the installed Admin and Studio apps. */(function(){if(!("serviceWorker" in navigator))return;var register=function(){navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).then(function(reg){reg.update().catch(function(){});}).catch(function(error){console.warn("[Dense app update]",error);});};if(document.readyState==="complete")register();else window.addEventListener("load",register,{once:true});})();</script></body></html>
