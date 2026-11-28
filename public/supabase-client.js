@@ -34,7 +34,7 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: location.pathname !== "/auth/callback.html",
-        storageKey: "artistic-auth-" + realm + "-v1"
+        storageKey: realm === "admin" ? "dense-auth-admin-v2" : "artistic-auth-" + realm + "-v1"
       }
     });
     state.clients[realm] = instance;
@@ -44,7 +44,7 @@
     return instance;
   };
   const path = location.pathname;
-  const realm = path === "/admin.html" ? "admin" :
+  const realm = (path === "/admin.html" || path === "/admin/" || path === "/admin") ? "admin" :
     (path === "/creator-signup.html" || path === "/creator-studio.html" ? "creator" :
     (path === "/auth/callback.html" ? (new URLSearchParams(location.search).get("realm") || "viewer") : "viewer"));
   window.creatorSupabaseReady = window.creatorSupabaseFor(realm).then(client => {
