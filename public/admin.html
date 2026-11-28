@@ -5,7 +5,48 @@
 .health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;border-top:1px solid #e8e8e8;margin-top:20px}.health-card{padding:16px 0;border-bottom:1px solid #e8e8e8;min-width:0}.health-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.health-card strong{font-size:12px;font-weight:600}.health-card p{font-size:11px;color:#777;margin:8px 0 0;line-height:1.5}.health-pill{font-size:9px;border-radius:99px;padding:4px 8px;background:#f1f1f1;color:#555;white-space:nowrap}.health-pill.healthy{background:#e8f5eb;color:#246b37}.health-pill.degraded,.health-pill.not_configured{background:#fff3dc;color:#8a5a12}.health-pill.down{background:#fdeaea;color:#a52b2b}.health-duration{font-size:9px;color:#999;margin-top:6px}.health-metric{border-bottom:1px solid #e8e8e8;padding:12px 0}.health-metric span{display:block;color:#777;font-size:10px}.health-metric strong{display:block;font-size:20px;font-weight:600;margin-top:3px}@media(max-width:720px){.health-grid{grid-template-columns:1fr}.health-card{padding:13px 0}}
 @media(max-width:720px){.main{padding:22px 15px 55px}.metrics{grid-template-columns:1fr 1fr;gap:16px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.heading h1{font-size:22px}.line{align-items:flex-start}.line .actions{justify-content:flex-end}.top{padding:0 12px}.top small{display:none}}
 
-.artistic-brand{display:inline-flex;align-items:center;gap:7px;color:inherit;font-weight:700;letter-spacing:.14em;font-size:10px;white-space:nowrap;text-decoration:none}.artistic-expression-svg{width:29px;height:29px;flex:0 0 29px;overflow:visible;animation:artisticFloat 5s ease-in-out infinite}.artistic-expression-svg .expression-stroke{stroke:currentColor;stroke-width:7.5;stroke-linecap:round;stroke-linejoin:round;fill:none}.artistic-expression-svg .expression-dot{fill:currentColor}@keyframes artisticFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}</style><style>.admin-country-control{display:flex;align-items:center;gap:6px;font-size:10px;color:#777}.admin-country-control select{max-width:190px;border:1px solid #e5e5e5;background:#fff;border-radius:3px;padding:7px 8px;font:inherit;color:#171717}.admin-country-control small{white-space:nowrap;color:#888}@media(max-width:640px){.admin-country-control small{display:none}.admin-country-control select{max-width:120px}}</style>  <script src="/supabase-client.js" defer></script><script src="/country-checkout.js" data-storage-key="artistic_admin_country_currency_v1" defer></script>
+.artistic-brand{display:inline-flex;align-items:center;gap:7px;color:inherit;font-weight:700;letter-spacing:.14em;font-size:10px;white-space:nowrap;text-decoration:none}.artistic-expression-svg{width:29px;height:29px;flex:0 0 29px;overflow:visible;animation:artisticFloat 5s ease-in-out infinite}.artistic-expression-svg .expression-stroke{stroke:currentColor;stroke-width:7.5;stroke-linecap:round;stroke-linejoin:round;fill:none}.artistic-expression-svg .expression-dot{fill:currentColor}@keyframes artisticFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+/* Dense internal workspace refresh — Admin only */
+:root{font-size:12px;color:#171717;background:#fff}
+body{font-size:12px;background:#fff}
+.top{position:fixed;inset:0 0 auto;height:0;padding:0;border:0;background:transparent;pointer-events:none;z-index:100}
+.top>.iconbtn,.top>#menuToggle{position:absolute;top:15px;left:18px;pointer-events:auto;width:36px;height:36px;border:0;border-radius:50%;background:#f4f4f2;box-shadow:0 2px 12px #0000000a}
+.top>.brand{position:absolute;top:12px;right:20px;pointer-events:auto}
+.top .admin-country-control,.top #sessionLabel,.top #logout{display:none!important}
+.dense-view-site{position:absolute;top:15px;left:62px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 9px;color:#333;font-size:11px;font-weight:600;white-space:nowrap;pointer-events:auto}
+.dense-view-site svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+.artistic-brand{font-size:10px;letter-spacing:.13em}
+.artistic-expression-svg{width:25px;height:25px;flex-basis:25px}
+.main{padding:78px clamp(18px,5vw,65px) 80px;max-width:1480px}
+.heading{border:0;padding-bottom:10px;margin-bottom:18px}
+.heading h1{font-size:21px;font-weight:550;letter-spacing:-.035em}
+.heading p{font-size:10px}
+.nav button{font-size:11px;border-radius:7px;padding:9px 10px}
+.navgroup{font-size:8px}
+.btn{border:0;background:#171717;color:#fff;padding:7px 12px;font-size:10px;line-height:1.2;border-radius:7px;min-height:29px}
+.btn.light{background:#f3f3f1;color:#242424;border:0}
+.btn.danger{background:#fff1f0;color:#9c3430;border:0}
+.metrics{gap:0 26px;margin:20px 0 30px}
+.metric{padding:10px 0 12px;border-bottom:1px solid #ededeb}
+.metric span{font-size:9px}
+.metric strong{font-size:21px;margin-top:5px;font-weight:550}
+.line{padding:12px 0}
+.line strong{font-size:11px}
+.line p,.small,.help{font-size:9px}
+.fields{gap:0 26px}
+.field{margin-bottom:21px}
+.field span{font-size:9px;margin-bottom:5px}
+.field input,.field textarea,.field select{font-size:11px;padding:9px 1px;border:0;border-bottom:1px solid #e7e7e4;border-radius:0;background:transparent}
+.field textarea{border:0;border-bottom:1px solid #e7e7e4;padding:9px 1px;min-height:64px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#222;box-shadow:none}
+.tablewrap{border:0}
+table{font-size:10px}
+th{font-size:8px}
+td,th{padding:10px 9px}
+.toolbar input,.toolbar select{font-size:10px;border:0;border-bottom:1px solid #e7e7e4;border-radius:0;background:transparent}
+.section-title{font-size:12px}
+@media(max-width:720px){.top>.brand{right:13px;top:10px}.top>.iconbtn,.top>#menuToggle{left:12px;top:11px}.dense-view-site{left:55px;top:11px}.main{padding:68px 15px 55px}.heading h1{font-size:20px}}
+</style><style>.admin-country-control{display:flex;align-items:center;gap:6px;font-size:10px;color:#777}.admin-country-control select{max-width:190px;border:1px solid #e5e5e5;background:#fff;border-radius:3px;padding:7px 8px;font:inherit;color:#171717}.admin-country-control small{white-space:nowrap;color:#888}@media(max-width:640px){.admin-country-control small{display:none}.admin-country-control select{max-width:120px}}</style>  <script src="/supabase-client.js" defer></script><script src="/country-checkout.js" data-storage-key="artistic_admin_country_currency_v1" defer></script>
 <script src="/pwa-install.js" defer></script>
 <style>html.dense-language-pending body{visibility:hidden}</style><script>(function(){try{var code='';var pref=JSON.parse(localStorage.getItem('dense_language_preference_v1')||'null');if(pref&&pref.manual)code=pref.code||'';if(code&&/^[a-z]{2,3}$/.test(code)&&code!=='en'){window.DenseLanguage={code:code,name:code,manual:true};document.documentElement.lang=code;document.documentElement.dir=['ar','he','fa','ur'].includes(code)?'rtl':'ltr';document.documentElement.classList.add('dense-language-pending');window.addEventListener('dense-language-ready',function(){document.documentElement.classList.remove('dense-language-pending')},{once:true});setTimeout(function(){document.documentElement.classList.remove('dense-language-pending')},15000);}}catch(e){}})();</script></head><body class="admin-locked">
 <header class="top"><button class="iconbtn" id="menuToggle" aria-label="Open admin navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><span class="artistic-brand" aria-label="Dense"><svg class="artistic-expression-svg" viewBox="0 0 120 120" aria-hidden="true"><path class="expression-stroke" d="M22 46 Q33 34 45 45" />
