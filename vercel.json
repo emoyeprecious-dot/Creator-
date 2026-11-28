@@ -3,14 +3,6 @@
     {
       "source": "/creator/:slug",
       "destination": "/index.html?creator=:slug"
-    },
-    {
-      "source": "/admin/",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/creator-studio/",
-      "destination": "/creator-studio.html"
     }
   ],
   "redirects": [
