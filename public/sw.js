@@ -1,4 +1,4 @@
-const CACHE_NAME="creator-pwa-v6";
+const CACHE_NAME="creator-pwa-v7";
 const APP_SHELL=["/manifest.webmanifest","/admin-manifest.webmanifest","/studio-manifest.webmanifest","/app-icon.svg"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith("creator-pwa-")&&key!==CACHE_NAME).map(key=>caches.delete(key)));await self.clients.claim();})());});
