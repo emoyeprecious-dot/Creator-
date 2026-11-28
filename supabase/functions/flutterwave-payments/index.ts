@@ -88,7 +88,10 @@ async function getPayoutOptions(user:any, body:Record<string,any>) {
   const route=FLW_PAYOUT_ROUTES[country];
   if(!route) return {ok:true,directSupported:false,supportedCountries:payoutCountryList()};
   let banks:Record<string,any>[]=[];
-  if(route.bank) banks=await flutterwaveBanks(country);
+  if(route.bank) {
+    try { banks=await flutterwaveBanks(country); }
+    catch(error) { console.warn("[Dense payouts] Bank lookup unavailable for",country,error); }
+  }
   const bankOptions=banks.filter(b=>{
     const type=String(b.provider_type||b.type||"").toLowerCase();
     return !type || type.includes("bank");
@@ -96,7 +99,7 @@ async function getPayoutOptions(user:any, body:Record<string,any>) {
   const methods:string[]=[];
   if(route.bank && bankOptions.length) methods.push("bank");
   if(route.mobile.length) methods.push("mobile_money");
-  if(!methods.length) return {ok:true,directSupported:false,supportedCountries:payoutCountryList()};
+  if(!methods.length) return {ok:true,directSupported:false,supportedCountries:payoutCountryList().filter(x=>x.country!==country)};
   return {ok:true,directSupported:true,country,currency:route.currency,methods,banks:bankOptions,mobileNetworks:route.mobile,
     requirements:{swiftCode:country==="US"||route.currency==="EUR",routingNumber:country==="US"}};
 
@@ -496,7 +499,7 @@ async function savePayoutAccount(user: any, body: Record<string, any>) {
   const route=FLW_PAYOUT_ROUTES[payoutCountry];
   const method=String(body.method||"");
   const accountName=String(body.accountName||"").trim();
-  const accountNumber=String(body.accountNumber||"").trim().replace(/\\s+/g,"");
+  let accountNumber=String(body.accountNumber||"").trim().replace(/\\s+/g,"");
   const currency=String(body.currency||"").toUpperCase();
   if(!/^[A-Z]{2}$/.test(residenceCountry)||!route||!accountName||currency!==route.currency) throw new Error("Choose a valid payout country and enter the account holder's name.");
   if(FLW_PAYOUT_ROUTES[residenceCountry] && payoutCountry!==residenceCountry) throw new Error("Choose your residence country as the payout country.");
@@ -531,7 +534,9 @@ async function savePayoutAccount(user: any, body: Record<string, any>) {
     const network=route.mobile.find(x=>x.code===String(body.mobileNetwork||""));
     if(!network) throw new Error("Choose a mobile-money network supported in this country.");
     mobileNetwork=network.code; bank=network.name; bankCode=network.code;
-    if(!/^\\+?[0-9]{7,15}$/.test(accountNumber.replace(/[\\s()-]/g,""))) throw new Error("Enter a valid mobile number with country code.");
+    const mobileDigits=accountNumber.replace(/\\D/g,"");
+    if(!/^[0-9]{7,15}$/.test(mobileDigits)) throw new Error("Enter a valid mobile number with country code.");
+    accountNumber="+"+mobileDigits;
   } else throw new Error("Choose a supported payout method.");
   const details={accountName,bank,bankCode,accountNumber,country:payoutCountry,residenceCountry,payoutCountry,method,currency,branchCode,mobileNetwork,...beneficiary};
   const {error}=await db.from("payout_accounts").upsert({creator_id:user.id,provider:"flutterwave",account_details:details,fee_agreement_accepted_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"creator_id"});
