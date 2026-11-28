@@ -550,7 +550,7 @@ async function requestPayout(user: any) {
   if(accountError) throw accountError;
   const details=account?.account_details||{};
   const route=FLW_PAYOUT_ROUTES[String(details.payoutCountry||details.country||"").toUpperCase()];
-  if(!account?.fee_agreement_accepted_at||!details.accountNumber||!details.bankCode||!details.accountName||!route||!details.method) throw new Error("Save your payout details and accept the payout terms first.");
+  if(!account?.fee_agreement_accepted_at||!details.accountNumber||!details.bankCode||!details.accountName||!route) throw new Error("Save your payout details and accept the payout terms first.");
   const now=new Date().toISOString();
   const {error:matureError}=await db.from("earnings").update({status:"available"}).eq("creator_id",user.id).eq("status","pending").lte("available_at",now);
   if(matureError) throw matureError;
