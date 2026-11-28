@@ -1,23 +1,21 @@
 <!doctype html>
-<html lang="en"><head><script src="/dense-ui.js?v=20261128-admin-v6"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Panel</title><meta name="theme-color" content="#ffffff"><link rel="manifest" href="/admin-manifest.webmanifest"><link rel="icon" href="/app-icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Admin Panel"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Panel</title><meta name="theme-color" content="#ffffff"><link rel="manifest" href="/admin-manifest.webmanifest"><link rel="icon" href="/app-icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Admin Panel"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{font-family:Urbanist,Arial,sans-serif;color:#171717;background:#fff;font-size:13px}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.top{height:58px;border-bottom:1px solid #e9e9e9;display:flex;align-items:center;gap:14px;padding:0 18px;position:sticky;top:0;background:#fff;z-index:30}.brand{font-size:11px;font-weight:700;letter-spacing:.15em;margin-right:auto}.top small{color:#888;font-size:10px}.iconbtn{width:34px;height:34px;border:1px solid #e5e5e5;background:#fff;border-radius:3px;display:grid;place-items:center}.iconbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7}.btn{border:1px solid #222;background:#171717;color:#fff;padding:9px 13px;font-size:11px;border-radius:2px}.btn.light{background:#fff;color:#222;border-color:#ddd}.btn.danger{background:#fff;color:#a33;border-color:#e5caca}body.admin-locked>.top{display:none}body.admin-locked>.gate{margin-top:14vh}.gate{max-width:390px;margin:12vh auto;padding:25px;border:1px solid #eee}.gate h1{font-size:23px;font-weight:500;margin:0 0 7px}.gate p,.help{font-size:11px;color:#888;line-height:1.65}.gate input{width:100%;padding:12px 4px;border:0;border-bottom:1px solid #ccc;margin:10px 0 16px}.gate .btn{width:100%}.hidden{display:none!important}.veil{position:fixed;inset:58px 0 0;background:#0005;z-index:39;opacity:0;pointer-events:none;transition:.2s}.veil.open{opacity:1;pointer-events:auto}.drawer{position:fixed;z-index:40;top:58px;bottom:0;left:0;width:min(300px,86vw);background:#fff;border-right:1px solid #eee;transform:translateX(-102%);transition:transform .22s ease;overflow:auto;padding:18px 13px 30px}.drawer.open{transform:translateX(0)}.navgroup{font-size:9px;letter-spacing:.14em;color:#aaa;margin:15px 9px 7px}.nav button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;background:#fff;color:#777;padding:10px;border-radius:3px;font-size:12px}.nav button:hover,.nav button.active{background:#f4f4f4;color:#111}.nav button span{width:17px;text-align:center;color:#999;font-size:13px}.main{padding:30px clamp(16px,4vw,54px) 70px;max-width:1320px;width:100%;margin:auto}.view{display:none}.view.active{display:block}.heading{display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:1px solid #e9e9e9;padding-bottom:15px;margin-bottom:22px}.heading h1{font-size:24px;font-weight:500;letter-spacing:-.04em;margin:0}.heading p{margin:5px 0 0;color:#888;font-size:11px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:22px 0 32px}.metric{border-bottom:1px solid #e8e8e8;padding-bottom:13px}.metric span{font-size:10px;color:#888}.metric strong{display:block;font-size:25px;font-weight:500;margin-top:6px}.line-list{border-top:1px solid #e8e8e8}.line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #eee}.line strong{font-size:12px;font-weight:600}.line p{margin:4px 0 0;color:#888;font-size:10px;overflow-wrap:anywhere}.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pill{font-size:9px;border:1px solid #ddd;padding:4px 7px;color:#777;white-space:nowrap}.muted,.help{color:#888}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}.toolbar input,.toolbar select{padding:9px;border:1px solid #ddd;background:white;font-size:11px;min-width:145px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #eee;vertical-align:middle}th{font-size:9px;color:#888;font-weight:600;letter-spacing:.06em}.empty{padding:20px 0;color:#999;font-size:11px}.notice{font-size:10px;line-height:1.65;color:#888;border-top:1px solid #eee;padding-top:12px;margin-top:24px}.admin-media{display:block;width:128px;height:82px;object-fit:cover;background:#f3f3f3;border:1px solid #eee;flex:none}.admin-line-main{display:flex;align-items:center;gap:12px;min-width:0}.ad-admin-line{align-items:center}.form{max-width:760px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.field{display:block;margin:0 0 18px}.field span{display:block;font-size:10px;color:#666;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:0;border-bottom:1px solid #dcdcdc;border-radius:0;background:white;padding:10px 2px;outline:none}.field textarea{min-height:75px;resize:vertical}.field.full{grid-column:1/-1}.field input:focus,.field select:focus,.field textarea:focus{border-color:#222}.hidden{display:none!important}.section-title{font-size:14px;font-weight:600;margin:28px 0 12px}.status{font-size:10px;color:#777}.empty-action{color:#999;font-size:11px;padding:18px 0}.drawer-foot{border-top:1px solid #eee;margin-top:20px;padding-top:14px;font-size:10px;color:#999}
 .health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;border-top:1px solid #e8e8e8;margin-top:20px}.health-card{padding:16px 0;border-bottom:1px solid #e8e8e8;min-width:0}.health-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.health-card strong{font-size:12px;font-weight:600}.health-card p{font-size:11px;color:#777;margin:8px 0 0;line-height:1.5}.health-pill{font-size:9px;border-radius:99px;padding:4px 8px;background:#f1f1f1;color:#555;white-space:nowrap}.health-pill.healthy{background:#e8f5eb;color:#246b37}.health-pill.degraded,.health-pill.not_configured{background:#fff3dc;color:#8a5a12}.health-pill.down{background:#fdeaea;color:#a52b2b}.health-duration{font-size:9px;color:#999;margin-top:6px}.health-metric{border-bottom:1px solid #e8e8e8;padding:12px 0}.health-metric span{display:block;color:#777;font-size:10px}.health-metric strong{display:block;font-size:20px;font-weight:600;margin-top:3px}@media(max-width:720px){.health-grid{grid-template-columns:1fr}.health-card{padding:13px 0}}
 @media(max-width:720px){.main{padding:22px 15px 55px}.metrics{grid-template-columns:1fr 1fr;gap:16px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.heading h1{font-size:22px}.line{align-items:flex-start}.line .actions{justify-content:flex-end}.top{padding:0 12px}.top small{display:none}}
 
 .artistic-brand{display:inline-flex;align-items:center;gap:7px;color:inherit;font-weight:700;letter-spacing:.14em;font-size:10px;white-space:nowrap;text-decoration:none}.artistic-expression-svg{width:29px;height:29px;flex:0 0 29px;overflow:visible;animation:artisticFloat 5s ease-in-out infinite}.artistic-expression-svg .expression-stroke{stroke:currentColor;stroke-width:7.5;stroke-linecap:round;stroke-linejoin:round;fill:none}.artistic-expression-svg .expression-dot{fill:currentColor}@keyframes artisticFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
-/* Dense internal workspace refresh — Admin only */
+/* Dense Creator Studio visual language — Admin presentation only */
 :root{font-size:12px;color:#171717;background:#fff}
 body{font-size:12px;background:#fff}
-.top{position:fixed;inset:0 0 auto;height:0;padding:0;border:0;background:transparent;pointer-events:none;z-index:100}
-.top>.iconbtn,.top>#menuToggle{position:absolute;top:15px;left:18px;pointer-events:auto;width:36px;height:36px;border:0;border-radius:50%;background:#f4f4f2;box-shadow:0 2px 12px #0000000a}
-.top>.brand{position:absolute;top:12px;right:20px;pointer-events:auto}
-.top .admin-country-control,.top #sessionLabel,.top #logout{display:none!important}
-.dense-view-site{position:absolute;top:15px;left:62px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 9px;color:#333;font-size:11px;font-weight:600;white-space:nowrap;pointer-events:auto}
-.dense-view-site svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
-.artistic-brand{font-size:10px;letter-spacing:.13em}
+.top{height:58px;padding:0 20px;gap:14px}
+.iconbtn{width:36px;height:36px;border:0;border-radius:50%;background:#f5f5f3;color:#222;box-shadow:0 2px 12px #0000000a}
+.brand{font-size:10px;letter-spacing:.13em}
 .artistic-expression-svg{width:25px;height:25px;flex-basis:25px}
-.main{padding:78px clamp(18px,5vw,65px) 80px;max-width:1480px}
+.admin-country-control{font-size:10px;gap:6px}
+.admin-country-control select{border:1px solid #e7e7e4;border-radius:7px;padding:7px 9px}
+.main{padding:32px clamp(18px,5vw,65px) 80px;max-width:1440px}
 .heading{border:0;padding-bottom:10px;margin-bottom:18px}
 .heading h1{font-size:21px;font-weight:550;letter-spacing:-.035em}
 .heading p{font-size:10px}
@@ -35,120 +33,18 @@ body{font-size:12px;background:#fff}
 .line p,.small,.help{font-size:9px}
 .fields{gap:0 26px}
 .field{margin-bottom:21px}
-.field span{font-size:9px;margin-bottom:5px}
+.field>span{font-size:9px;margin-bottom:5px}
 .field input,.field textarea,.field select{font-size:11px;padding:9px 1px;border:0;border-bottom:1px solid #e7e7e4;border-radius:0;background:transparent}
 .field textarea{border:0;border-bottom:1px solid #e7e7e4;padding:9px 1px;min-height:64px}
 .field input:focus,.field textarea:focus,.field select:focus{border-color:#222;box-shadow:none}
-.tablewrap{border:0}
-table{font-size:10px}
-th{font-size:8px}
-td,th{padding:10px 9px}
-.toolbar input,.toolbar select{font-size:10px;border:0;border-bottom:1px solid #e7e7e4;border-radius:0;background:transparent}
-.section-title{font-size:12px}
-@media(max-width:720px){.top>.brand{right:13px;top:10px}.top>.iconbtn,.top>#menuToggle{left:12px;top:11px}.dense-view-site{left:55px;top:11px}.main{padding:68px 15px 55px}.heading h1{font-size:20px}}
+.form-actions,.actions{gap:7px}
+.check{font-size:10px}
+.editor{border-top:1px solid #eee}
+@media(max-width:700px){.top{padding:0 12px}.main{padding:24px 15px 55px}.heading h1{font-size:20px}.admin-country-control select{max-width:110px}.metrics{gap:0 16px}}
 
-/* Expand media previews on tap/click */
-.admin-media{width:154px;height:104px;object-fit:cover;border-radius:5px;cursor:zoom-in;transition:transform .15s ease}
-.admin-media:hover{transform:scale(1.025)}
-.media-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(8,8,8,.92);display:none;align-items:center;justify-content:center;padding:64px 22px 24px}
-.media-lightbox.open{display:flex}
-.media-lightbox-content{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0}
-.media-lightbox img,.media-lightbox video{display:block;max-width:min(1200px,96vw);max-height:calc(100dvh - 100px);width:auto;height:auto;object-fit:contain;background:#111}
-.media-lightbox-close{position:absolute;top:15px;right:18px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#111;font-size:27px;line-height:1;cursor:pointer}
-main img,main video{cursor:zoom-in}
-@media(max-width:640px){.media-lightbox{padding:62px 10px 16px}.media-lightbox img,.media-lightbox video{max-width:100%;max-height:calc(100dvh - 90px)}.media-lightbox-close{top:10px;right:10px}}
-
-/* Dense Studio visual system applied consistently to Admin */
-:root{font-size:12px;color:#171717;background:#fff}
-html,body{width:100%;max-width:100%;overflow-x:hidden}
-body{font-size:12px;background:#fff;min-height:100dvh}
-.top{position:fixed;inset:0 0 auto;height:0;padding:0;border:0;background:transparent;pointer-events:none;z-index:28}
-.top>.iconbtn,.top>#menuToggle{position:absolute;top:15px;left:18px;pointer-events:auto;width:36px;height:36px;border:0;border-radius:50%;background:#f5f5f3;color:#222;box-shadow:0 2px 12px #0000000a}
-.top>.brand{position:absolute;top:12px;right:20px;pointer-events:auto}
-.top .admin-country-control,.top #sessionLabel,.top #logout{display:none!important}
-body.admin-locked>.top{display:none}
-.top>.brand .artistic-brand{font-size:10px;letter-spacing:.13em}
-.top>.brand .artistic-expression-svg{width:25px;height:25px;flex-basis:25px}
-body.admin-menu-open .top>.iconbtn{visibility:hidden;pointer-events:none}
-.veil{inset:0;z-index:29;background:#0005}
-.drawer{position:fixed;z-index:31;top:0;bottom:0;left:0;width:min(310px,88vw);max-height:100dvh;background:#fff;border-right:1px solid #eee;box-shadow:12px 0 35px #0000000b;transform:translateX(-102%);transition:transform .22s ease;overflow-y:auto;overscroll-behavior:contain;padding:20px 15px calc(18px + env(safe-area-inset-bottom))}
-.drawer.open{transform:translateX(0)}
-.nav{display:flex;flex-direction:column;gap:3px;min-height:0}
-.navgroup{font-size:8px;letter-spacing:.14em;color:#aaa;margin:15px 10px 7px}
-.nav button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;background:transparent;color:#777;padding:9px 10px;border-radius:7px;font-size:11px}
-.nav button:hover,.nav button.active{background:#f5f5f3;color:#111}
-.nav button span{width:17px;text-align:center;color:#999;font-size:13px}
-.drawer-foot{border-top:1px solid #eee;margin-top:auto;padding-top:14px;font-size:9px;color:#999}
-#app{width:100%;max-width:100%;min-width:0}
-.main{padding:78px clamp(18px,5vw,65px) 80px;max-width:1440px;width:100%;min-width:0;margin:0 auto;overflow-wrap:anywhere}
-.view,.heading,.line-list,.line,.tablewrap{min-width:0;max-width:100%}
-.heading{border:0;padding-bottom:10px;margin-bottom:18px}
-.heading h1{font-size:21px;font-weight:550;letter-spacing:-.035em}
-.heading p{font-size:10px}
-.btn{border:0;background:#171717;color:#fff;padding:7px 12px;font-size:10px;line-height:1.2;border-radius:7px;min-height:29px}
-.btn.light{background:#f3f3f1;color:#242424;border:0}
-.btn.danger{background:#fff1f0;color:#9c3430;border:0}
-.metrics{gap:0 26px;margin:20px 0 30px}
-.metric{padding:10px 0 12px;border-bottom:1px solid #ededeb}
-.metric span{font-size:9px}
-.metric strong{font-size:21px;margin-top:5px;font-weight:550}
-.line{padding:12px 0;gap:12px}
-.line strong{font-size:11px}
-.line p,.small,.help{font-size:9px}
-.admin-line-main{min-width:0;flex-wrap:wrap;gap:10px}
-.admin-line-main>div{min-width:0;overflow-wrap:anywhere}
-.admin-media{width:154px;height:104px;max-width:min(42vw,154px);object-fit:cover;border:0;border-radius:5px;background:#f3f3f1;cursor:zoom-in}
-.fields{gap:0 26px}
-.field{margin-bottom:21px}
-.field span{font-size:9px;margin-bottom:5px}
-.field input,.field textarea,.field select{font-size:11px;padding:9px 1px;border:0;border-bottom:1px solid #e7e7e4;border-radius:0;background:transparent}
-.field textarea{border:0;border-bottom:1px solid #e7e7e4;padding:9px 1px;min-height:64px}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:#222;box-shadow:none}
-.toolbar{gap:12px;margin-bottom:18px}
-.toolbar input,.toolbar select{font-size:10px;min-width:min(145px,100%);max-width:100%;border:0;border-bottom:1px solid #e7e7e4;border-radius:0;background:transparent}
-.tablewrap{border:0;overflow-x:auto;max-width:100%}
-table{font-size:10px;min-width:600px}
-th{font-size:8px}
-td,th{padding:10px 9px}
-.section-title{font-size:12px;font-weight:600;margin:24px 0 10px}
-.health-grid{gap:0 26px;border-color:#ededeb}
-.health-card{background:transparent;border:0;border-bottom:1px solid #ededeb;border-radius:0;box-shadow:none;padding:14px 0}
-.health-card strong{font-size:11px}
-.health-card p{font-size:9px}
-.health-pill{border-radius:3px}
-.gate{max-width:390px;margin:12vh auto;padding:25px 4px;border:0;border-bottom:1px solid #eee;background:#fff}
-.gate h1{font-size:21px;font-weight:550;letter-spacing:-.035em}
-.gate p,.help{font-size:10px}
-.gate input{font:inherit;font-size:11px;border:0;border-bottom:1px solid #e7e7e4;background:transparent;padding:10px 1px}
-.notice{font-size:9px}
-.media-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(8,8,8,.94);display:none;align-items:center;justify-content:center;padding:54px 18px 20px}
-.media-lightbox.open{display:flex}
-.media-lightbox-content{width:min(1100px,94vw,calc((100dvh - 90px)*16/9));aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#080808;box-shadow:0 18px 70px #0008}
-.media-lightbox img,.media-lightbox video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#080808}
-.media-lightbox-close{position:absolute;top:12px;right:16px;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#111;font-size:26px;line-height:1;cursor:pointer}
-main img,main video{cursor:zoom-in}
-@media(max-width:720px){
- .top>.brand{right:13px;top:10px}
- .top>.iconbtn,.top>#menuToggle{left:12px;top:11px}
- .main{padding:68px 15px 55px}
- .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
- .fields{grid-template-columns:1fr}
- .field.full{grid-column:auto}
- .heading{align-items:flex-start;flex-wrap:wrap}
- .heading h1{font-size:20px}
- .line{align-items:flex-start;flex-wrap:wrap}
- .line .actions{justify-content:flex-start}
- .admin-line-main{width:100%}
- .toolbar{align-items:stretch}
- .toolbar input,.toolbar select{min-width:0;flex:1 1 130px}
- .media-lightbox{padding:58px 8px 12px}
- .media-lightbox-content{width:96vw;max-height:calc(100dvh - 80px)}
- .media-lightbox-close{top:8px;right:8px}
-}
-@media(max-width:380px){.main{padding-inline:12px}.metrics{gap:14px 12px}}
-</style><style>.admin-country-control{display:flex;align-items:center;gap:6px;font-size:10px;color:#777}.admin-country-control select{max-width:190px;border:1px solid #e5e5e5;background:#fff;border-radius:3px;padding:7px 8px;font:inherit;color:#171717}.admin-country-control small{white-space:nowrap;color:#888}@media(max-width:640px){.admin-country-control small{display:none}.admin-country-control select{max-width:120px}}</style>  <script src="/supabase-client.js?v=20261128-admin-v7" defer></script><script src="/country-checkout.js" data-storage-key="artistic_admin_country_currency_v1" defer></script>
+</style><style>.admin-country-control{display:flex;align-items:center;gap:6px;font-size:10px;color:#777}.admin-country-control select{max-width:190px;border:1px solid #e5e5e5;background:#fff;border-radius:3px;padding:7px 8px;font:inherit;color:#171717}.admin-country-control small{white-space:nowrap;color:#888}@media(max-width:640px){.admin-country-control small{display:none}.admin-country-control select{max-width:120px}}</style>  <script src="/supabase-client.js" defer></script><script src="/country-checkout.js" data-storage-key="artistic_admin_country_currency_v1" defer></script>
 <script src="/pwa-install.js" defer></script>
-<style>html.dense-language-pending body{visibility:hidden}</style><script>(function(){try{var code='';var pref=JSON.parse(localStorage.getItem('dense_language_preference_v1')||'null');if(pref&&pref.manual)code=pref.code||'';if(code&&/^[a-z]{2,3}$/.test(code)&&code!=='en'){window.DenseLanguage={code:code,name:code,manual:true};document.documentElement.lang=code;document.documentElement.dir=['ar','he','fa','ur'].includes(code)?'rtl':'ltr';document.documentElement.classList.add('dense-language-pending');window.addEventListener('dense-language-ready',function(){document.documentElement.classList.remove('dense-language-pending')},{once:true});setTimeout(function(){document.documentElement.classList.remove('dense-language-pending')},15000);}}catch(e){}})();</script></head><body class="admin-locked">
+</head><body class="admin-locked">
 <header class="top"><button class="iconbtn" id="menuToggle" aria-label="Open admin navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><span class="artistic-brand" aria-label="Dense"><svg class="artistic-expression-svg" viewBox="0 0 120 120" aria-hidden="true"><path class="expression-stroke" d="M22 46 Q33 34 45 45" />
           <path class="expression-stroke" d="M74 45 Q86 34 97 46" />
           <path class="expression-stroke" d="M59 42 C60 58 60 72 56 80" />
@@ -222,7 +118,7 @@ $('adminCountrySelect')?.addEventListener('change',()=>saveAdminCountry().catch(
 window.addEventListener('artistic-country-tools-ready',()=>{if(window.ArtisticCountryTools)window.ArtisticCountryTools.populateSelect($('adminCountrySelect'),window.ArtisticCountry?.code||'');});
 async function openApp(){document.body.classList.remove('admin-locked');$('gate').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('sessionLabel').textContent='SECURE ADMIN SESSION';const notice=$('adminLoadNotice');if(notice){notice.classList.add('hidden');notice.textContent='';}try{await refreshAll();await loadAdminCountry();startHealthAutoMonitor();runSystemHealthCheck();}catch(err){console.error('[Dense Admin] Initial data load failed:',err);if(notice){notice.textContent='You are signed in as an administrator, but some dashboard data could not be loaded: '+(err?.message||'Unknown backend error')+'. Use Refresh data to retry.';notice.classList.remove('hidden');}else{alert('Admin sign-in succeeded, but dashboard data failed to load: '+(err?.message||'Unknown backend error'));}}}
 $('logout').onclick=async()=>{try{if(client)await client.auth.signOut();}catch(e){console.error(e)}adminUser=null;document.body.classList.add('admin-locked');$('app').classList.add('hidden');$('gate').classList.remove('hidden');$('adminPass').value='';$('logout').classList.add('hidden');adminModeSet('signin');};
-function toggleDrawer(force){const open=typeof force==='boolean'?force:!$('drawer').classList.contains('open');$('drawer').classList.toggle('open',open);$('veil').classList.toggle('open',open);document.body.classList.toggle('admin-menu-open',open);$('menuToggle').setAttribute('aria-expanded',String(open));}
+function toggleDrawer(force){const open=typeof force==='boolean'?force:!$('drawer').classList.contains('open');$('drawer').classList.toggle('open',open);$('veil').classList.toggle('open',open);$('menuToggle').setAttribute('aria-expanded',String(open));}
 $('menuToggle').onclick=()=>toggleDrawer();$('veil').onclick=()=>toggleDrawer(false);
 function show(view){activeView=view;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));toggleDrawer(false);renderView(view);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
@@ -273,7 +169,7 @@ function renderSpotlights(){$('spotlightList').innerHTML=spotlights.length?spotl
 function renderCreatorNotify(){const select=$('creatorNotifyTarget'),current=select.value;select.innerHTML='<option value="all">All creators</option>'+records.map(r=>'<option value="'+r.user_id+'">'+esc(r.name)+' · @'+esc(r.slug)+'</option>').join('');if(current)select.value=current;const rows=notifications.slice(0,30);$('creatorNotifyHistory').innerHTML=rows.length?rows.map(n=>'<div class="line"><div><strong>'+esc(n.title)+'</strong><p>'+esc(n.body||'')+' · '+new Date(n.created_at).toLocaleString()+'</p></div><span class="pill">'+(n.read_at?'Read':'New')+'</span></div>').join(''):'<div class="empty">No notifications sent yet.</div>';}
 function renderMessages(){const q=($('messageSearch')?.value||'').toLowerCase(),filter=$('messageFilter')?.value||'all',list=messages.filter(m=>(!q||(m.subject+' '+m.body+' '+creatorName(m.creator_id)).toLowerCase().includes(q))&&(filter==='all'||filter==='unread'&&m.status==='open'||filter==='read'&&m.status!=='open'));$('messageList').innerHTML=list.length?list.map(m=>'<div class="line"><div><strong>'+esc(m.subject||m.message_type||'Support message')+'</strong><p>'+esc(creatorName(m.creator_id))+' · '+esc(m.message_type)+' · '+new Date(m.created_at).toLocaleString()+' · '+esc(m.status)+'</p><p>'+esc(m.body)+'</p></div><div class="actions"><button class="btn light" data-action="message-status" data-id="'+m.id+'">'+(m.status==='open'?'Mark in progress':'Mark open')+'</button><button class="btn danger" data-action="message-delete" data-id="'+m.id+'">Remove</button></div></div>').join(''):'<div class="empty">No messages or reports found.</div>';}
 function renderAudience(){const q=($('audienceSearch')?.value||'').toLowerCase(),list=audience.filter(p=>(!q||(p.email+' '+p.display_name).toLowerCase().includes(q)));$('audienceCount').textContent=list.length+' records';$('audienceList').innerHTML=list.length?list.map(p=>'<div class="line"><div><strong>'+esc(p.display_name||p.email||'Viewer')+'</strong><p>'+esc(p.email||'')+' · Viewer account · '+new Date(p.created_at).toLocaleDateString()+'</p></div><span class="pill">Signup</span></div>').join(''):'<div class="empty">No viewer accounts found.</div>';}
-function renderAds(){$('adCount').textContent=ads.length+' campaigns';$('adList').innerHTML=ads.length?ads.map(a=>{let src=a.media_path||a.media_url||a.media||a.image||'';if(src&&!/^https?:\\/\\//i.test(String(src)))src=client.storage.from('ad-campaign-media').getPublicUrl(String(src)).data?.publicUrl||src;const visual=mediaHtml(src,a.media_type||a.mediaType);return '<div class="line"><div class="admin-line-main">'+(visual||'')+'<div><strong>'+esc(a.name)+'</strong><p>'+esc(creatorName(a.creator_id))+' · '+esc(a.status)+' · '+money(a.budget)+' · '+esc(a.headline||'')+'</p></div></div><span class="pill">'+esc(a.status)+'</span></div>';}).join(''):'<div class="empty">No ad campaigns found.</div>';}
+function renderAds(){$('adCount').textContent=ads.length+' campaigns';$('adList').innerHTML=ads.length?ads.map(a=>'<div class="line"><div><strong>'+esc(a.name)+'</strong><p>'+esc(creatorName(a.creator_id))+' · '+esc(a.status)+' · '+money(a.budget)+' · '+esc(a.headline||'')+'</p></div><span class="pill">'+esc(a.status)+'</span></div>').join(''):'<div class="empty">No ad campaigns found.</div>';}
 function mask(s){s=String(s||'');return s.length>4?'••••'+s.slice(-4):s?'••••':'Not provided';}
 function renderPayouts(){const accounts=payoutAccounts.length?payoutAccounts.map(p=>{const d=p.account_details||{};return '<div class="line"><div><strong>'+esc(creatorName(p.creator_id))+'</strong><p>'+esc(d.bank||d.bankName||'Bank not selected')+' · '+esc(d.accountName||'Account name missing')+' · '+mask(d.accountNumber||d.accountNo)+'</p></div><span class="pill">'+(p.fee_agreement_accepted_at?'Agreement accepted':'Agreement pending')+'</span></div>';}).join(''):'<div class="empty">No creator payout details found.</div>';const requests=payoutRequests.length?payoutRequests.map(p=>'<div class="line"><div><strong>'+esc(creatorName(p.creator_id))+' · '+money(p.amount)+'</strong><p>'+new Date(p.requested_at).toLocaleString()+' · '+esc(p.currency)+' · '+esc(p.status)+' '+(p.provider_reference?'· '+esc(p.provider_reference):'')+'</p></div><div class="actions">'+(p.status==='pending'?'<button class="btn" type="button" data-process-payout="'+p.id+'">Process transfer</button>':'')+'</div></div>').join(''):'<div class="empty">No payout requests yet.</div>';$('payoutList').innerHTML='<h2 class="section-title">Creator payout accounts</h2>'+accounts+'<h2 class="section-title" style="margin-top:26px">Payout requests</h2>'+requests;}
 $('payoutList').addEventListener('click',async e=>{const button=e.target.closest('[data-process-payout]');if(!button)return;button.disabled=true;try{const {data:{session},error}=await client.auth.getSession();if(error)throw error;if(!session?.access_token)throw new Error('Admin session expired. Sign in again.');const response=await fetch('https://mevzzvpddflbduavwggo.supabase.co/functions/v1/flutterwave-payments',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.creatorSupabase.config.publishableKey},body:JSON.stringify({action:'process-payout',payoutId:button.dataset.processPayout})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Could not submit payout transfer.');await log('Submitted creator payout',result.reference);await refreshAll();alert('Transfer submitted to Flutterwave. It will remain processing until the transfer webhook confirms the result.');}catch(error){alert(error.message||'Could not process payout.');}finally{button.disabled=false;}});
@@ -341,7 +237,7 @@ function startHealthAutoMonitor(){
 document.addEventListener('visibilitychange',()=>{if(adminUser&&!document.hidden&&healthReport&&Date.now()-new Date(healthReport.checkedAt).getTime()>300000)runSystemHealthCheck();});
 function renderActivity(){$('activityList').innerHTML=activity.length?activity.map(a=>'<div class="line"><div><strong>'+esc(a.action)+'</strong><p>'+esc(a.detail||'')+' · '+new Date(a.created_at).toLocaleString()+'</p></div></div>').join(''):'<div class="empty">No admin actions recorded.</div>';}
 $('teamForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,email=f.elements.email.value.trim().toLowerCase(),role=f.elements.role.value,permissions=[...f.querySelectorAll('[name="permissions"]:checked')].map(x=>x.value);try{const {error}=await client.from('admin_team_members').upsert({email,role,permissions,status:'Invitation prepared',created_by:adminUser.id,updated_at:new Date().toISOString()},{onConflict:'email'});if(error)throw error;await log('Saved team invitation record',email+' · '+role);await refreshAll();f.reset();alert('Team record saved in the shared database. This does not yet send an invitation or grant login permissions.');}catch(err){alert(err.message);}};
-$('teamList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const m=team.find(x=>x.id===(b.dataset.teamEdit||b.dataset.teamRemove));if(!m)return;if(b.dataset.teamRemove){if(await window.denseConfirm('Revoke this team invitation record?')){const oldLabel=b.textContent;b.disabled=true;b.textContent='Revoking…';const {error}=await client.from('admin_team_members').delete().eq('id',m.id);if(error){b.disabled=false;b.textContent=oldLabel;alert(error.message);}else{await log('Revoked team record',m.email);await refreshAll();}}}else{$('teamForm').elements.email.value=m.email;$('teamForm').elements.role.value=m.role;[...$('teamForm').querySelectorAll('[name="permissions"]')].forEach(x=>x.checked=(m.permissions||[]).includes(x.value));$('teamForm').scrollIntoView({behavior:'smooth'});}});
+$('teamList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const m=team.find(x=>x.id===(b.dataset.teamEdit||b.dataset.teamRemove));if(!m)return;if(b.dataset.teamRemove){if(confirm('Revoke this team invitation record?')){const {error}=await client.from('admin_team_members').delete().eq('id',m.id);if(error)alert(error.message);else{await log('Revoked team record',m.email);await refreshAll();}}}else{$('teamForm').elements.email.value=m.email;$('teamForm').elements.role.value=m.role;[...$('teamForm').querySelectorAll('[name="permissions"]')].forEach(x=>x.checked=(m.permissions||[]).includes(x.value));$('teamForm').scrollIntoView({behavior:'smooth'});}});
 $('payoutPolicyForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;policy.payoutsEnabled=f.elements.payoutsEnabled.checked;policy.minimumPayout=Number(f.elements.minimumPayout.value);if(!Number.isFinite(policy.minimumPayout)||policy.minimumPayout<0)return alert('Minimum payout cannot be negative.');try{await saveSetting('admin_policy',policy);await log('Updated creator payout settings',JSON.stringify({enabled:policy.payoutsEnabled,minimumPayout:policy.minimumPayout}));$('payoutPolicyState').textContent='Saved';await refreshAll();}catch(err){$('payoutPolicyState').textContent=err.message||'Could not save payout settings.';}};
 $('commissionForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;for(const key of ['oneTime','subscription','oneTimeAfrica','subscriptionAfrica','oneTimeInternational','subscriptionInternational'])policy[key]=Number(f.elements[key].value);policy.commissionMode=f.elements.commissionMode.value;policy.flatFeeCurrency=window.ArtisticCountry?.currency||'USD';policy.oneTimeFlatFee=Number(f.elements.oneTimeFlatFee.value);policy.subscriptionFlatFee=Number(f.elements.subscriptionFlatFee.value);policy.flatFeePayer=f.elements.flatFeePayer.value;policy.minimumPayout=Number(f.elements.minimumPayout.value);policy.payoutsEnabled=f.elements.payoutsEnabled.value==='true';if(!Number.isFinite(policy.minimumPayout)||policy.minimumPayout<0)return alert('Minimum payout cannot be negative.');if([policy.oneTime,policy.subscription,policy.oneTimeAfrica,policy.subscriptionAfrica,policy.oneTimeInternational,policy.subscriptionInternational].some(v=>!Number.isFinite(v)||v<0||v>100))return alert('All commission rates must be between 0 and 100%.');if([policy.oneTimeFlatFee,policy.subscriptionFlatFee].some(v=>!Number.isFinite(v)||v<0))return alert('Fixed fees cannot be negative.');try{await saveSetting('admin_policy',policy);await log('Updated regional payment fees',JSON.stringify({commissionMode:policy.commissionMode,oneTimeAfrica:policy.oneTimeAfrica,subscriptionAfrica:policy.subscriptionAfrica,oneTimeInternational:policy.oneTimeInternational,subscriptionInternational:policy.subscriptionInternational}));await refreshAll();alert('Regional commission and fixed-fee policy saved. New payments will use the creator-country rule.');}catch(err){alert(err.message);}};
 $('sameDailyFee')?.addEventListener('change',()=>{if($('sameDailyFee').checked)$('adForm').elements.dailyFeeInternational.value=$('adForm').elements.dailyFeeAfrica.value;});$('adForm').elements.dailyFeeAfrica.addEventListener('input',()=>{if($('sameDailyFee')?.checked)$('adForm').elements.dailyFeeInternational.value=$('adForm').elements.dailyFeeAfrica.value;});$('adForm').elements.dailyFeeInternational.addEventListener('input',()=>{if($('sameDailyFee')?.checked)$('adForm').elements.dailyFeeAfrica.value=$('adForm').elements.dailyFeeInternational.value;});
@@ -352,80 +248,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
  try{
   if(action==='creator-toggle'){const r=records.find(x=>x.user_id===id);if(!r)return;const {error}=await client.from('creator_profiles').update({is_published:!r.published,updated_at:new Date().toISOString()}).eq('user_id',id);if(error)throw error;await log(r.published?'Unpublished creator profile':'Published creator profile',r.slug);await refreshAll();return;}
   if(action==='feature'||action==='hide'){const c=creations.find(x=>x.id===id);if(!c)return;const update=action==='feature'?{is_featured:!c.is_featured,updated_at:new Date().toISOString()}:{admin_hidden:!c.admin_hidden,updated_at:new Date().toISOString()};const {error}=await client.from('creations').update(update).eq('id',id);if(error)throw error;await log(action==='feature'?(c.is_featured?'Unfeatured creation':'Featured creation'):(c.admin_hidden?'Restored creation':'Hid creation'),c.title);await refreshAll();return;}
-  if(action==='delete-creation'){if(!await window.denseConfirm('Permanently remove this creation?'))return;b.dataset.originalText=b.textContent;b.disabled=true;b.textContent='Deleting…';const {error}=await client.from('creations').delete().eq('id',id);if(error)throw error;await log('Deleted creation',id);await refreshAll();return;}
-  if(action==='rename-category'){const cat=categories.find(x=>x.id===id);const name=(await window.densePrompt('Rename category:',cat?.name||'',{confirmLabel:'Save'}))?.trim();if(!name||!cat)return;const {error}=await client.from('categories').update({name,slug:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/,'')}).eq('id',id);if(error)throw error;await log('Renamed category',cat.name+' → '+name);await refreshAll();return;}
-  if(action==='delete-category'){if(!await window.denseConfirm('Delete this category? Creations will retain their custom category text.'))return;b.dataset.originalText=b.textContent;b.disabled=true;b.textContent='Deleting…';const {error}=await client.from('categories').delete().eq('id',id);if(error)throw error;await log('Deleted category',id);await refreshAll();return;}
-  if(action==='delete-spotlight'){if(!await window.denseConfirm('Remove this spotlight item?'))return;b.dataset.originalText=b.textContent;b.disabled=true;b.textContent='Removing…';const {error}=await client.from('spotlights').delete().eq('id',id);if(error)throw error;await log('Removed spotlight',id);await refreshAll();return;}
+  if(action==='delete-creation'){if(!confirm('Permanently remove this creation?'))return;const {error}=await client.from('creations').delete().eq('id',id);if(error)throw error;await log('Deleted creation',id);await refreshAll();return;}
+  if(action==='rename-category'){const cat=categories.find(x=>x.id===id);const name=prompt('Rename category:',cat?.name||'')?.trim();if(!name||!cat)return;const {error}=await client.from('categories').update({name,slug:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/,'')}).eq('id',id);if(error)throw error;await log('Renamed category',cat.name+' → '+name);await refreshAll();return;}
+  if(action==='delete-category'){if(!confirm('Delete this category? Creations will retain their custom category text.'))return;const {error}=await client.from('categories').delete().eq('id',id);if(error)throw error;await log('Deleted category',id);await refreshAll();return;}
+  if(action==='delete-spotlight'){if(!confirm('Remove this spotlight item?'))return;const {error}=await client.from('spotlights').delete().eq('id',id);if(error)throw error;await log('Removed spotlight',id);await refreshAll();return;}
   if(action==='message-status'){const m=messages.find(x=>x.id===id);const status=m?.status==='open'?'in_progress':'open';const {error}=await client.from('messages').update({status}).eq('id',id);if(error)throw error;await log('Updated support message status',id);await refreshAll();return;}
-  if(action==='message-delete'){if(!await window.denseConfirm('Permanently delete this message?'))return;b.dataset.originalText=b.textContent;b.disabled=true;b.textContent='Deleting…';const {error}=await client.from('messages').delete().eq('id',id);if(error)throw error;await log('Deleted support message',id);await refreshAll();return;}
- }catch(err){if(b?.dataset.originalText){b.disabled=false;b.textContent=b.dataset.originalText;delete b.dataset.originalText;}alert('Could not complete admin action: '+err.message);}
+  if(action==='message-delete'){if(!confirm('Permanently delete this message?'))return;const {error}=await client.from('messages').delete().eq('id',id);if(error)throw error;await log('Deleted support message',id);await refreshAll();return;}
+ }catch(err){alert('Could not complete admin action: '+err.message);}
 });
 ['creatorSearch','creatorStatus','contentSearch','contentStatus','contentCategory','messageSearch','messageFilter','audienceSearch','transactionSearch','transactionStatus'].forEach(id=>{const el=$(id);if(el)el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>renderView(activeView));});
 $('refresh').onclick=()=>refreshAll().catch(e=>alert('Refresh failed: '+e.message));$('refreshMessages').onclick=()=>refreshAll().catch(e=>alert(e.message));
-$('clearActivity').onclick=async()=>{if(!await window.denseConfirm('Clear the shared admin activity log?'))return;const b=$('clearActivity'),label=b.textContent;if(b.disabled)return;b.disabled=true;b.textContent='Clearing…';try{const {error}=await client.from('admin_activity').delete().neq('id','00000000-0000-0000-0000-000000000000');if(error)throw error;await refreshAll();}catch(error){alert(error.message||'Could not clear the activity log.');}finally{b.disabled=false;b.textContent=label;}};
+$('clearActivity').onclick=async()=>{if(!confirm('Clear the shared admin activity log?'))return;const {error}=await client.from('admin_activity').delete().neq('id','00000000-0000-0000-0000-000000000000');if(error)alert(error.message);else await refreshAll();};
 adminModeSet(new URLSearchParams(location.search).get('mode')==='new-password'?'new-password':'signin');
-(async()=>{try{const ok=await requireAdmin();if(ok)await openApp(adminUser);}catch(e){console.warn('Admin session check:',e.message);const message=$('gateText');if(message&&e?.message)message.textContent='Please sign in to continue. '+e.message;}})();
-</script><script>(function(){const frames=["<path class=\"expression-stroke\" d=\"M22 46 Q33 34 45 45\" />\n          <path class=\"expression-stroke\" d=\"M74 45 Q86 34 97 46\" />\n          <path class=\"expression-stroke\" d=\"M59 42 C60 58 60 72 56 80\" />\n          <path class=\"expression-stroke\" d=\"M55 96 Q68 97 73 85\" />","<path class=\"expression-stroke\" d=\"M22 44 Q34 52 45 43\" />\n          <path class=\"expression-stroke\" d=\"M74 44 Q86 33 97 45\" />\n          <path class=\"expression-stroke\" d=\"M60 40 C58 56 58 70 63 79\" />\n          <path class=\"expression-stroke\" d=\"M47 92 Q62 103 77 89\" />","<path class=\"expression-stroke\" d=\"M21 37 Q33 25 45 36\" />\n          <path class=\"expression-stroke\" d=\"M74 36 Q86 25 98 37\" />\n          <circle class=\"expression-dot\" cx=\"34\" cy=\"48\" r=\"5\" />\n          <circle class=\"expression-dot\" cx=\"86\" cy=\"48\" r=\"5\" />\n          <path class=\"expression-stroke\" d=\"M60 44 C61 59 60 71 57 78\" />\n          <path class=\"expression-stroke\" d=\"M44 89 Q60 108 76 89 Z\" />","<path class=\"expression-stroke\" d=\"M22 43 H46\" />\n          <path class=\"expression-stroke\" d=\"M25 44 Q34 53 43 44\" />\n          <path class=\"expression-stroke\" d=\"M74 43 H98\" />\n          <path class=\"expression-stroke\" d=\"M77 44 Q86 53 95 44\" />\n          <path class=\"expression-stroke\" d=\"M60 42 C60 58 60 71 57 79\" />\n          <path class=\"expression-stroke\" d=\"M50 93 Q60 100 70 93\" />","<path class=\"expression-stroke\" d=\"M23 33 Q34 25 45 33\" />\n          <path class=\"expression-stroke\" d=\"M75 33 Q86 25 97 33\" />\n          <circle class=\"expression-dot\" cx=\"34\" cy=\"46\" r=\"4.8\" />\n          <circle class=\"expression-dot\" cx=\"86\" cy=\"46\" r=\"4.8\" />\n          <path class=\"expression-stroke\" d=\"M60 44 C60 58 60 69 57 76\" />\n          <circle class=\"expression-stroke\" cx=\"60\" cy=\"94\" r=\"7\" />","<path class=\"expression-stroke\" d=\"M22 47 Q34 33 46 46\" />\n          <path class=\"expression-stroke\" d=\"M74 46 Q86 33 98 47\" />\n          <path class=\"expression-stroke\" d=\"M60 41 C59 57 60 71 56 79\" />\n          <path class=\"expression-stroke\" d=\"M46 92 Q60 103 75 91\" />","<path class=\"expression-stroke\" d=\"M22 46 Q33 34 45 45\" />\n          <path class=\"expression-stroke\" d=\"M74 45 Q86 34 97 46\" />\n          <path class=\"expression-stroke\" d=\"M59 42 C60 58 60 72 56 80\" />\n          <path class=\"expression-stroke\" d=\"M55 96 Q68 97 73 85\" />","<path class=\"expression-stroke\" d=\"M22 44 Q34 52 45 43\" />\n          <path class=\"expression-stroke\" d=\"M74 44 Q86 33 97 45\" />\n          <path class=\"expression-stroke\" d=\"M60 40 C58 56 58 70 63 79\" />\n          <path class=\"expression-stroke\" d=\"M47 92 Q62 103 77 89\" />","<path class=\"expression-stroke\" d=\"M21 37 Q33 25 45 36\" />\n          <path class=\"expression-stroke\" d=\"M74 36 Q86 25 98 37\" />\n          <circle class=\"expression-dot\" cx=\"34\" cy=\"48\" r=\"5\" />\n          <circle class=\"expression-dot\" cx=\"86\" cy=\"48\" r=\"5\" />\n          <path class=\"expression-stroke\" d=\"M60 44 C61 59 60 71 57 78\" />\n          <path class=\"expression-stroke\" d=\"M44 89 Q60 108 76 89 Z\" />","<path class=\"expression-stroke\" d=\"M22 47 Q34 33 46 46\" />\n          <path class=\"expression-stroke\" d=\"M74 46 Q86 33 98 47\" />\n          <path class=\"expression-stroke\" d=\"M60 41 C59 57 60 71 56 79\" />\n          <path class=\"expression-stroke\" d=\"M46 92 Q60 103 75 91\" />"];document.querySelectorAll('.artistic-expression-svg').forEach(function(svg){let i=0;setInterval(function(){i=(i+1)%frames.length;svg.innerHTML=frames[i]},850)});})();</script><script src="/dense-i18n.js" defer></script><script>
-(function(){
- const labels={
- 'New creation +':'Create','Manage creations':'Manage','Send announcement':'Send','Save profile':'Save',
- 'Add spotlight media':'Add','Add category':'Add','Save and publish':'Publish','Save draft':'Save',
- 'Save subscription prices':'Save','Save payout details':'Save','Request available balance':'Request',
- 'New campaign +':'Create','Save campaign':'Save','Refresh inbox':'Refresh','Copy public link':'Copy',
- 'Share public link':'Share','Add external link':'Add','Add FAQ':'Add','Add toolkit item':'Add',
- 'Add tool':'Add','Save settings':'Save','Send reply':'Send','Refresh data':'Refresh',
- 'Save payout settings':'Save','Save team invitation':'Invite','Save commission, fee & payout policy':'Save',
- 'Save both market fees':'Save','Run full diagnostic':'Run','Clear log':'Clear','Send notification':'Send',
- 'Add category':'Add','Sign in':'Sign in'
- };
- function compact(){
-  document.querySelectorAll('button:not(.nav button)').forEach(b=>{
-   if(b.dataset.denseBusy) return;
-   const t=b.textContent.replace(/\s+/g,' ').trim();
-   if(labels[t]&&t!==labels[t]) b.textContent=labels[t];
-   else if(/^Save (profile|payout|campaign|settings|details|subscription|team|commission)/i.test(t)) b.textContent='Save';
-   else if(/^Publish profile$/i.test(t)) b.textContent='Publish';
-   else if(/^Unpublish profile$/i.test(t)) b.textContent='Unpublish';
-   else if(/^Add (tool|toolkit item|FAQ|external link)$/i.test(t)) b.textContent='Add';
-  });
- }
- compact(); new MutationObserver(compact).observe(document.body,{childList:true,subtree:true,characterData:true});
-})();
-</script><div class="media-lightbox" id="adminMediaLightbox" role="dialog" aria-modal="true" aria-label="Media preview"><button class="media-lightbox-close" type="button" aria-label="Close media preview">×</button><div class="media-lightbox-content"></div></div><script>
-(function(){
- const overlay=document.getElementById('adminMediaLightbox');if(!overlay)return;
- const content=overlay.querySelector('.media-lightbox-content');
- function close(){overlay.classList.remove('open');content.replaceChildren();document.body.style.overflow='';}
- function open(source){
-  const tag=source.tagName.toLowerCase(),media=document.createElement(tag);
-  const src=source.currentSrc||source.src||source.getAttribute('src')||'';
-  if(!src)return;
-  media.src=src;
-  if(tag==='video'){media.controls=true;media.playsInline=true;media.preload='auto';media.autoplay=false;}
-  if(tag==='img')media.alt=source.alt||'Media preview';
-  content.replaceChildren(media);overlay.classList.add('open');document.body.style.overflow='hidden';
- }
- function findMedia(event){
-  const path=typeof event.composedPath==='function'?event.composedPath():[];
-  for(const node of path){if(node&&node.nodeType===1&&/^(IMG|VIDEO)$/.test(node.tagName))return node;}
-  const target=event.target&&event.target.nodeType===1?event.target:null;
-  return target?.closest?.('img,video')||null;
- }
- document.addEventListener('click',event=>{
-  const target=event.target&&event.target.nodeType===1?event.target:null;
-  if(target?.closest?.('#adminMediaLightbox')){if(target===overlay||target.closest('.media-lightbox-close'))close();return;}
-  const media=findMedia(event);
-  if(!media||!document.body.contains(media)||!media.getAttribute('src')&&!media.currentSrc&&!media.src)return;
-  if(media.closest('#adminMediaLightbox'))return;
-  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();open(media);
- },true);
- const previewSelector='img,video';
- function mark(container){container?.querySelectorAll(previewSelector).forEach(el=>{el.style.cursor='zoom-in';el.setAttribute('data-dense-media-preview','true');});}
- mark(document);
- const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.(previewSelector)){node.style.cursor='zoom-in';node.setAttribute('data-dense-media-preview','true');}mark(node); })));
- observer.observe(document.body,{childList:true,subtree:true});
- overlay.querySelector('.media-lightbox-close')?.addEventListener('click',close);
- overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay.classList.contains('open'))close();});
-})();
-</script><script>/* Dense PWA update registration: also runs inside the installed Admin and Studio apps. */(function(){if(!("serviceWorker" in navigator))return;var register=function(){navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).then(function(reg){reg.update().catch(function(){});}).catch(function(error){console.warn("[Dense app update]",error);});};if(document.readyState==="complete")register();else window.addEventListener("load",register,{once:true});})();</script></body></html>
+(async()=>{try{const ok=await requireAdmin();if(ok)await openApp();}catch(e){console.warn('Admin session check:',e.message);}})();
+</script><script>(function(){const frames=["<path class=\"expression-stroke\" d=\"M22 46 Q33 34 45 45\" />\n          <path class=\"expression-stroke\" d=\"M74 45 Q86 34 97 46\" />\n          <path class=\"expression-stroke\" d=\"M59 42 C60 58 60 72 56 80\" />\n          <path class=\"expression-stroke\" d=\"M55 96 Q68 97 73 85\" />","<path class=\"expression-stroke\" d=\"M22 44 Q34 52 45 43\" />\n          <path class=\"expression-stroke\" d=\"M74 44 Q86 33 97 45\" />\n          <path class=\"expression-stroke\" d=\"M60 40 C58 56 58 70 63 79\" />\n          <path class=\"expression-stroke\" d=\"M47 92 Q62 103 77 89\" />","<path class=\"expression-stroke\" d=\"M21 37 Q33 25 45 36\" />\n          <path class=\"expression-stroke\" d=\"M74 36 Q86 25 98 37\" />\n          <circle class=\"expression-dot\" cx=\"34\" cy=\"48\" r=\"5\" />\n          <circle class=\"expression-dot\" cx=\"86\" cy=\"48\" r=\"5\" />\n          <path class=\"expression-stroke\" d=\"M60 44 C61 59 60 71 57 78\" />\n          <path class=\"expression-stroke\" d=\"M44 89 Q60 108 76 89 Z\" />","<path class=\"expression-stroke\" d=\"M22 43 H46\" />\n          <path class=\"expression-stroke\" d=\"M25 44 Q34 53 43 44\" />\n          <path class=\"expression-stroke\" d=\"M74 43 H98\" />\n          <path class=\"expression-stroke\" d=\"M77 44 Q86 53 95 44\" />\n          <path class=\"expression-stroke\" d=\"M60 42 C60 58 60 71 57 79\" />\n          <path class=\"expression-stroke\" d=\"M50 93 Q60 100 70 93\" />","<path class=\"expression-stroke\" d=\"M23 33 Q34 25 45 33\" />\n          <path class=\"expression-stroke\" d=\"M75 33 Q86 25 97 33\" />\n          <circle class=\"expression-dot\" cx=\"34\" cy=\"46\" r=\"4.8\" />\n          <circle class=\"expression-dot\" cx=\"86\" cy=\"46\" r=\"4.8\" />\n          <path class=\"expression-stroke\" d=\"M60 44 C60 58 60 69 57 76\" />\n          <circle class=\"expression-stroke\" cx=\"60\" cy=\"94\" r=\"7\" />","<path class=\"expression-stroke\" d=\"M22 47 Q34 33 46 46\" />\n          <path class=\"expression-stroke\" d=\"M74 46 Q86 33 98 47\" />\n          <path class=\"expression-stroke\" d=\"M60 41 C59 57 60 71 56 79\" />\n          <path class=\"expression-stroke\" d=\"M46 92 Q60 103 75 91\" />","<path class=\"expression-stroke\" d=\"M22 46 Q33 34 45 45\" />\n          <path class=\"expression-stroke\" d=\"M74 45 Q86 34 97 46\" />\n          <path class=\"expression-stroke\" d=\"M59 42 C60 58 60 72 56 80\" />\n          <path class=\"expression-stroke\" d=\"M55 96 Q68 97 73 85\" />","<path class=\"expression-stroke\" d=\"M22 44 Q34 52 45 43\" />\n          <path class=\"expression-stroke\" d=\"M74 44 Q86 33 97 45\" />\n          <path class=\"expression-stroke\" d=\"M60 40 C58 56 58 70 63 79\" />\n          <path class=\"expression-stroke\" d=\"M47 92 Q62 103 77 89\" />","<path class=\"expression-stroke\" d=\"M21 37 Q33 25 45 36\" />\n          <path class=\"expression-stroke\" d=\"M74 36 Q86 25 98 37\" />\n          <circle class=\"expression-dot\" cx=\"34\" cy=\"48\" r=\"5\" />\n          <circle class=\"expression-dot\" cx=\"86\" cy=\"48\" r=\"5\" />\n          <path class=\"expression-stroke\" d=\"M60 44 C61 59 60 71 57 78\" />\n          <path class=\"expression-stroke\" d=\"M44 89 Q60 108 76 89 Z\" />","<path class=\"expression-stroke\" d=\"M22 47 Q34 33 46 46\" />\n          <path class=\"expression-stroke\" d=\"M74 46 Q86 33 98 47\" />\n          <path class=\"expression-stroke\" d=\"M60 41 C59 57 60 71 56 79\" />\n          <path class=\"expression-stroke\" d=\"M46 92 Q60 103 75 91\" />"];document.querySelectorAll('.artistic-expression-svg').forEach(function(svg){let i=0;setInterval(function(){i=(i+1)%frames.length;svg.innerHTML=frames[i]},850)});})();</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script></body></html>
