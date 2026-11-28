@@ -47,6 +47,22 @@ body{font-size:12px;background:#fff}
 .check{font-size:10px}
 .editor{border-top:1px solid #eee}
 @media(max-width:700px){.top-left{left:12px;top:11px}.top .brand{right:13px;top:10px}.main{padding:68px 15px 55px}.heading h1{font-size:20px}}
+
+/* Nested creator sidebar */
+.nav-panel{display:flex;flex-direction:column;gap:3px}
+.nav-panel[hidden]{display:none!important}
+.nav .nav-chevron{margin-left:auto;font-size:18px;line-height:1;color:#aaa}
+.nav .nav-back{font-weight:600;color:#222;border-bottom:1px solid #eee;border-radius:0;margin:0 0 8px;padding:11px 10px}
+.nav .nav-back span{font-size:11px}
+.nav .nav-logout{margin-top:auto;color:#a33}
+.nav-sub-panel{min-height:100%}
+#studioSidebarNav{display:flex;flex-direction:column}
+#studioSidebarNav .nav-panel{flex:1}
+#studioSidebarNav .nav-logout{margin-top:auto}
+aside{padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+aside .sidebar-bottom{margin-top:auto}
+.nav-panel button{min-height:38px}
+@media(max-width:700px){aside{width:min(310px,88vw)}}
 </style>  <script src="/supabase-client.js" defer></script><script src="/creator-auth.js" defer></script><script src="/creator-studio-auth-guard.js" defer></script><script src="/country-checkout.js?v=20261128-pickerfix" data-storage-key="artistic_creator_country_currency_v1" data-language-scope="creator" defer></script>
 <script src="/pwa-install.js" defer></script>
 <style>html.dense-language-pending body{visibility:hidden}</style><script>(function(){try{var code='';if(location.pathname.indexOf('creator-studio')!==-1){var slug=(new URLSearchParams(location.search).get('creator')||(()=>{try{return JSON.parse(localStorage.getItem('frameform_creator_session')||'{}').slug||''}catch(e){return ''}})()).toLowerCase().trim();if(slug){var state=JSON.parse(localStorage.getItem('frameform_creator_mvp_v1__'+slug)||'{}');code=state.settings&&state.settings.languageCode||'';}}if(!code){var pref=JSON.parse(localStorage.getItem('dense_language_preference_v1')||'null');if(pref&&pref.manual)code=pref.code||'';}if(code&&/^[a-z]{2,3}$/.test(code)&&code!=='en'){window.DenseLanguage={code:code,name:code,manual:true};document.documentElement.lang=code;document.documentElement.dir=['ar','he','fa','ur'].includes(code)?'rtl':'ltr';document.documentElement.classList.add('dense-language-pending');window.addEventListener('dense-language-ready',function(){document.documentElement.classList.remove('dense-language-pending')},{once:true});setTimeout(function(){document.documentElement.classList.remove('dense-language-pending')},15000);}}catch(e){}})();</script></head><body>
@@ -54,12 +70,34 @@ body{font-size:12px;background:#fff}
           <path class="expression-stroke" d="M74 45 Q86 34 97 46" />
           <path class="expression-stroke" d="M59 42 C60 58 60 72 56 80" />
           <path class="expression-stroke" d="M55 96 Q68 97 73 85" /></svg><span>DENSE</span></span></a><div class="top-right"><span id="saveState" class="status" aria-live="polite">Connecting to cloud…</span></div></header>
-<div class="menu-backdrop" id="menuBackdrop"></div><div class="layout"><aside><div class="sidebar-head"><strong>CREATOR WORKSPACE</strong><button class="sidebar-close" id="sidebarClose" aria-label="Close navigation">×</button></div><nav class="nav">
-<div class="nav-label">WORKSPACE</div>
-<button data-view="dashboard" class="active">Dashboard</button><button data-view="profile" class="">Profile</button><button data-view="spotlight" class="">Spotlight</button><button data-view="creations" class="">Creations</button><button data-view="monetization" class="">Monetization</button><button data-view="earnings" class="">Earnings</button>
-<div class="nav-label">GROWTH</div>
-<button data-view="ads">Ad controls</button><button data-view="messages">Messages</button><button data-view="audience">Invites</button><button data-view="notifications">Notify audience</button>
-<div class="nav-label">PUBLIC SITE</div><button data-view="extras">FAQ & toolkit</button><button data-view="settings">Settings</button>
+<div class="menu-backdrop" id="menuBackdrop"></div><div class="layout"><aside><div class="sidebar-head"><strong>CREATOR WORKSPACE</strong><button class="sidebar-close" id="sidebarClose" aria-label="Close navigation">×</button></div><nav class="nav" id="studioSidebarNav">
+<div class="nav-panel nav-main-panel" data-nav-panel="main">
+<button data-view="dashboard" class="active">Dashboard</button>
+<button data-menu="features">Features <span class="nav-chevron">›</span></button>
+<button data-view="creations">Creations</button>
+<button data-menu="monetization">Monetization <span class="nav-chevron">›</span></button>
+<button data-menu="support">Support <span class="nav-chevron">›</span></button>
+<button data-view="profile">Profile</button>
+<button data-menu="settings">Setting <span class="nav-chevron">›</span></button>
+</div>
+<div class="nav-panel nav-sub-panel" data-nav-panel="features" hidden>
+<button class="nav-back" data-menu-back>‹ <span>Go back</span></button>
+<button data-view="spotlight">Spotlight</button><button data-view="ads">Ad control</button>
+</div>
+<div class="nav-panel nav-sub-panel" data-nav-panel="monetization" hidden>
+<button class="nav-back" data-menu-back>‹ <span>Go back</span></button>
+<button data-view="monetization">Monetize</button><button data-view="earnings">Earnings</button>
+</div>
+<div class="nav-panel nav-sub-panel" data-nav-panel="support" hidden>
+<button class="nav-back" data-menu-back>‹ <span>Go back</span></button>
+<button data-view="messages">Message</button><button data-view="notifications">Notify audience</button><button data-view="audience">Invites</button>
+</div>
+<div class="nav-panel nav-sub-panel" data-nav-panel="settings" hidden>
+<button class="nav-back" data-menu-back>‹ <span>Go back</span></button>
+<button data-view="settings">Settings</button>
+<button data-extras-tab="faq">FAQ</button><button data-extras-tab="toolkit">Toolkit</button><button data-extras-tab="tools">Tool used</button>
+<button class="nav-logout" id="studioLogout" type="button">Log out</button>
+</div>
 </nav><div class="sidebar-bottom"><a class="btn" id="viewCreatorSiteBtn" href="/" target="_blank" rel="noopener">View creator site ↗</a></div></aside>
 <main class="main">
 <section class="view active" id="view-dashboard"><div class="heading"><div><h1>Dashboard</h1><p>Your creator workspace.</p></div><button class="btn" type="button" data-go="creations">New creation +</button></div><div class="metrics"><div class="metric"><span>Published creations</span><strong id="mCreations">0</strong></div><div class="metric"><span>Spotlight slides</span><strong id="mSpotlights">0</strong></div><div class="metric"><span>Ad campaigns</span><strong id="mAds">0</strong></div><div class="metric"><span>Planned ad budget</span><strong id="mBudget">₦0</strong></div><div class="metric"><span>Total copies</span><strong id="mCopies">0</strong></div><div class="metric"><span>Total downloads</span><strong id="mDownloads">0</strong></div><div class="metric"><span>Followers</span><strong id="mFollowers">0</strong></div><div class="metric"><span>Sign-ups</span><strong id="mSignups">0</strong></div></div><div class="row"><h2 style="font-size:14px">Recent creations</h2><button class="btn light" data-go="creations">Manage creations</button></div><div class="line-list" id="recentCreations"></div><div class="editor" id="adminNotificationsPanel"><h2 style="font-size:13px">Platform updates</h2><div class="line-list" id="adminNotifications"><div class="empty">No platform updates.</div></div></div></section>
@@ -306,16 +344,35 @@ function show(view){
  if(view==='creations')renderCreations();
  if(view==='ads')renderAds();
  if(view==='monetization')fillPlans();
- if(view==='extras')renderExtras();
+ if(view==='extras'){renderExtras();document.querySelectorAll('#view-extras > .editor').forEach(section=>section.hidden=false);}
  if(view==='audience')renderInvites();
  if(view==='messages')renderCreatorInbox();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-view]').forEach(button=>{button.type='button';});
-document.addEventListener('click',event=>{
+let activeSidebarPanel='main';
+function setSidebarPanel(panel){
+ activeSidebarPanel=panel||'main';
+ document.querySelectorAll('#studioSidebarNav [data-nav-panel]').forEach(node=>{node.hidden=node.dataset.navPanel!==activeSidebarPanel;});
+}
+setSidebarPanel('main');
+document.addEventListener('click',async event=>{
  const toggle=event.target.closest('#menuToggle');
  if(toggle){event.preventDefault();document.body.classList.contains('menu-open')?closeMenu():openMenu();return;}
  if(event.target.closest('#sidebarClose')||event.target.closest('#menuBackdrop')){event.preventDefault();closeMenu();return;}
+ const menuButton=event.target.closest('[data-menu]');
+ if(menuButton){event.preventDefault();setSidebarPanel(menuButton.dataset.menu);return;}
+ if(event.target.closest('[data-menu-back]')){event.preventDefault();setSidebarPanel('main');return;}
+ const extraTab=event.target.closest('[data-extras-tab]');
+ if(extraTab){event.preventDefault();show('extras');const sections=[...document.querySelectorAll('#view-extras > .editor')];const index={faq:0,toolkit:1,tools:2}[extraTab.dataset.extrasTab];sections.forEach((section,i)=>section.hidden=i!==index);sections[index]?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(event.target.closest('#studioLogout')){
+  event.preventDefault();const button=event.target.closest('#studioLogout');
+  if(!await window.denseConfirm('Log out of your creator account?'))return;
+  button.disabled=true;button.textContent='Logging out…';
+  try{const {client}=await studioRemoteContext();const {error}=await client.auth.signOut();if(error)throw error;location.reload();}
+  catch(error){button.disabled=false;button.textContent='Log out';window.denseFeedback(error.message||'Could not log out.');}
+  return;
+ }
  const navButton=event.target.closest('[data-view]');
  if(navButton){event.preventDefault();show(navButton.dataset.view);}
 });
@@ -508,5 +565,36 @@ let studioCloudBootStarted=false;function startStudioCloud(){if(studioCloudBootS
   });
  }
  compact(); new MutationObserver(compact).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+/* Full-size media viewer */
+.media-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(8,8,8,.92);display:none;align-items:center;justify-content:center;padding:64px 22px 24px}
+.media-lightbox.open{display:flex}
+.media-lightbox-content{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0}
+.media-lightbox img,.media-lightbox video{display:block;max-width:min(1200px,96vw);max-height:calc(100dvh - 100px);width:auto;height:auto;object-fit:contain;background:#111}
+.media-lightbox-close{position:absolute;top:15px;right:18px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#111;font-size:27px;line-height:1;cursor:pointer}
+main img,main video{cursor:zoom-in}
+@media(max-width:640px){.media-lightbox{padding:62px 10px 16px}.media-lightbox img,.media-lightbox video{max-width:100%;max-height:calc(100dvh - 90px)}.media-lightbox-close{top:10px;right:10px}}
+<div class="media-lightbox" id="studioMediaLightbox" role="dialog" aria-modal="true" aria-label="Media preview"><button class="media-lightbox-close" type="button" aria-label="Close media preview">×</button><div class="media-lightbox-content"></div></div><script>
+(function(){
+ const overlay=document.getElementById('studioMediaLightbox');if(!overlay)return;
+ const content=overlay.querySelector('.media-lightbox-content');
+ function close(){overlay.classList.remove('open');content.replaceChildren();document.body.style.overflow='';}
+ function open(source){
+  const tag=source.tagName.toLowerCase(),media=document.createElement(tag);
+  if(tag==='video'){media.controls=true;media.playsInline=true;media.preload='metadata';}
+  media.src=source.currentSrc||source.src||source.getAttribute('src')||'';
+  if(tag==='img'){media.alt=source.alt||'Media preview';}
+  content.replaceChildren(media);overlay.classList.add('open');document.body.style.overflow='hidden';
+ }
+ document.addEventListener('click',event=>{
+  if(event.target.closest('#studioMediaLightbox')){if(event.target===overlay||event.target.closest('.media-lightbox-close'))close();return;}
+  const media=event.target.closest('main img,main video');
+  if(!media||!media.src)return;
+  event.preventDefault();event.stopPropagation();open(media);
+ },true);
+ overlay.querySelector('.media-lightbox-close').addEventListener('click',close);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay.classList.contains('open'))close();});
 })();
 </script></body></html>
