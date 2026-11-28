@@ -3,7 +3,7 @@
   "name": "Admin Panel",
   "short_name": "Admin Panel",
   "description": "Administration panel.",
-  "start_url": "/admin/",
+  "start_url": "/admin/?dense=20261128",
   "scope": "/admin/",
   "display": "standalone",
   "display_override": [
