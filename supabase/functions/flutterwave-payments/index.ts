@@ -72,6 +72,13 @@ async function flutterwaveBanks(country:string) {
   }
   return result.data as Record<string,any>[];
 }
+async function flutterwaveBranches(bankId:string|number) {
+  if(!FLW_SECRET_KEY) throw new Error("Flutterwave secret key is not configured.");
+  const response=await fetch("https://api.flutterwave.com/v3/banks/"+encodeURIComponent(String(bankId))+"/branches",{headers:{Authorization:"Bearer "+FLW_SECRET_KEY,Accept:"application/json"}});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.status!=="success"||!Array.isArray(result.data)) throw new Error(String(result.message||"Flutterwave could not load bank branches."));
+  return result.data as Record<string,any>[];
+}
 async function getPayoutOptions(user:any, body:Record<string,any>) {
   const {data:profile,error}=await db.from("profiles").select("account_type").eq("id",user.id).maybeSingle();
   if(error) throw error;
@@ -85,12 +92,14 @@ async function getPayoutOptions(user:any, body:Record<string,any>) {
   const bankOptions=banks.filter(b=>{
     const type=String(b.provider_type||b.type||"").toLowerCase();
     return !type || type.includes("bank");
-  }).map(b=>({code:String(b.code||""),name:String(b.name||""),hasBranches:!!b.has_branches})).filter(b=>b.code&&b.name);
+  }).map(b=>({id:String(b.id||""),code:String(b.code||""),name:String(b.name||""),hasBranches:!!b.has_branches})).filter(b=>b.code&&b.name);
   const methods:string[]=[];
   if(route.bank && bankOptions.length) methods.push("bank");
   if(route.mobile.length) methods.push("mobile_money");
   if(!methods.length) return {ok:true,directSupported:false,supportedCountries:payoutCountryList()};
-  return {ok:true,directSupported:true,country,currency:route.currency,methods,banks:bankOptions,mobileNetworks:route.mobile};
+  return {ok:true,directSupported:true,country,currency:route.currency,methods,banks:bankOptions,mobileNetworks:route.mobile,
+    requirements:{swiftCode:country==="US"||route.currency==="EUR",routingNumber:country==="US"}};
+
 }
 
 const flutterwaveRateCache = new Map<string, { rate: number; fetchedAt: string; expiresAt: number }>();
@@ -504,9 +513,18 @@ async function savePayoutAccount(user: any, body: Record<string, any>) {
     if(!match) throw new Error("Select a bank supported for this payout country.");
     const type=String(match.provider_type||match.type||"").toLowerCase();
     if(type && !type.includes("bank")) throw new Error("Select a bank account, not a mobile-money provider.");
-    if(!!match.has_branches && !branchCode) throw new Error("Enter the bank branch code.");
+    if(!!match.has_branches) {
+      if(!branchCode) throw new Error("Select the bank branch.");
+      const branches=await flutterwaveBranches(match.id);
+      if(!branches.some(b=>String(b.branch_code||"")===branchCode)) throw new Error("Select a branch listed by Flutterwave.");
+    }
+    const swiftCode=String(body.swiftCode||"").trim().toUpperCase();
+    const routingNumber=String(body.routingNumber||"").trim();
+    if((payoutCountry==="US"||route.currency==="EUR")&&!/^[A-Z0-9]{8,11}$/.test(swiftCode)) throw new Error("Enter a valid SWIFT/BIC code.");
+    if(payoutCountry==="US"&&!/^\\d{9}$/.test(routingNumber)) throw new Error("Enter a valid 9-digit US routing number.");
+    beneficiary={swiftCode,routingNumber};
     if(payoutCountry==="ZA") {
-      beneficiary={firstName:String(body.firstName||"").trim(),lastName:String(body.lastName||"").trim(),email:String(body.email||"").trim(),mobileNumber:String(body.mobileNumber||"").trim(),recipientAddress:String(body.recipientAddress||"").trim()};
+      beneficiary={...beneficiary,firstName:String(body.firstName||"").trim(),lastName:String(body.lastName||"").trim(),email:String(body.email||"").trim(),mobileNumber:String(body.mobileNumber||"").trim(),recipientAddress:String(body.recipientAddress||"").trim()};
       if(!beneficiary.firstName||!beneficiary.lastName||!/^\\S+@\\S+\\.\\S+$/.test(beneficiary.email)||!/^\\+?[0-9]{7,15}$/.test(beneficiary.mobileNumber.replace(/[\\s()-]/g,""))||!beneficiary.recipientAddress) throw new Error("Complete the required South African beneficiary details.");
     }
   } else if(method==="mobile_money") {
@@ -516,10 +534,7 @@ async function savePayoutAccount(user: any, body: Record<string, any>) {
     if(!/^\\+?[0-9]{7,15}$/.test(accountNumber.replace(/[\\s()-]/g,""))) throw new Error("Enter a valid mobile number with country code.");
   } else throw new Error("Choose a supported payout method.");
   const details={accountName,bank,bankCode,accountNumber,country:payoutCountry,residenceCountry,payoutCountry,method,currency,branchCode,mobileNetwork,...beneficiary};
-  const {error}=await db.from("payout_accounts").upsert({
-    creator_id:user.id,provider:"flutterwave",account_details:details,
-    fee_agreement_accepted_at:new Date().toISOString(),updated_at:new Date().toISOString()
-  },{onConflict:"creator_id"});
+  const {error}=await db.from("payout_accounts").upsert({creator_id:user.id,provider:"flutterwave",account_details:details,fee_agreement_accepted_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"creator_id"});
   if(error) throw error;
   return {ok:true};
 }
@@ -575,20 +590,23 @@ async function processPayout(adminUser: any, payoutId: string) {
     status:"processing",provider_reference:reference,admin_note:"Transfer submitted to Flutterwave; awaiting transfer confirmation.",updated_at:new Date().toISOString()
   }).eq("id",payout.id).eq("status","pending");
   if(reserveTransferError) throw reserveTransferError;
-  const meta:any={};
+  const meta:any[]=[];
   if(details.method==="mobile_money" && details.payoutCountry==="KE") {
-    meta.sender="Dense"; meta.sender_country="NG"; meta.mobile_number=FLW_SENDER_MOBILE_NUMBER;
+    meta.push({sender:"Dense",sender_country:"NG",mobile_number:FLW_SENDER_MOBILE_NUMBER});
+  }
+  if(details.method==="bank" && (details.payoutCountry==="US" || details.currency==="EUR")) {
+    if(details.swiftCode) meta.push({swiftCode:details.swiftCode});
+    if(details.routingNumber) meta.push({routingNumber:details.routingNumber});
   }
   if(details.payoutCountry==="ZA" && details.method==="bank") {
-    meta.first_name=details.firstName; meta.last_name=details.lastName; meta.email=details.email;
-    meta.mobile_number=details.mobileNumber; meta.recipient_address=details.recipientAddress; meta.beneficiary_country="ZA";
+    meta.push({first_name:details.firstName,last_name:details.lastName,email:details.email,mobile_number:details.mobileNumber,recipient_address:details.recipientAddress,beneficiary_country:"ZA"});
   }
   const transferBody:any={
     account_bank:details.bankCode,account_number:details.accountNumber,amount:money(payout.amount),currency:payout.currency,
     reference,narration:"Dense creator earnings payout",beneficiary_name:details.accountName,debit_currency:"NGN"
   };
   if(details.branchCode) transferBody.destination_branch_code=details.branchCode;
-  if(Object.keys(meta).length) transferBody.meta=meta;
+  if(meta.length) transferBody.meta=meta;
   const response=await fetch("https://api.flutterwave.com/v3/transfers",{
     method:"POST",headers:{Authorization:"Bearer "+FLW_SECRET_KEY,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(transferBody)
   });
@@ -669,6 +687,7 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     if (action === "create-checkout") return reply(await createCheckout(user, body));
     if (action === "get-payout-options") return reply(await getPayoutOptions(user, body));
+    if (action === "get-payout-branches") { const branches=await flutterwaveBranches(String(body.bankId||"")); return reply({ok:true,branches:branches.map(b=>({code:String(b.branch_code||""),name:String(b.branch_name||""),swiftCode:String(b.swift_code||b.bic||"")})).filter(b=>b.code&&b.name)}); }
     if (action === "quote-ad-fee") return reply(await quoteAdFee(user, body));
     if (action === "save-payout-account") return reply(await savePayoutAccount(user, body));
     if (action === "request-payout") return reply(await requestPayout(user));
