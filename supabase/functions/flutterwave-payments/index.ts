@@ -491,7 +491,7 @@ function policyScope(policy: Record<string, any>) {
   return ["africa", "international", "all"].includes(value) ? value : "all";
 }
 
-async function resolveFlutterwaveAccount(country:string,accountNumber:string,bankCode:string) {
+async function resolveFlutterwaveAccount(country:string,accountNumber:string,bankCode:string,method="bank") {
   if(!FLW_SECRET_KEY) throw new Error("Flutterwave secret key is not configured.");
   if(!["NG","GH"].includes(country)) throw new Error("Flutterwave account-name verification is not available for this payout country through the current API.");
   const response=await fetch("https://api.flutterwave.com/v3/accounts/resolve",{
@@ -500,9 +500,10 @@ async function resolveFlutterwaveAccount(country:string,accountNumber:string,ban
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.status!=="success"||!result.data?.account_name) throw new Error(String(result.message||"Flutterwave could not verify this account. Check the account number and bank."));
-  const banks=await flutterwaveBanks(country);
+  const banks=method==="bank"?await flutterwaveBanks(country):[];
   const match=banks.find(b=>String(b.code)===bankCode);
-  return {verified:true,accountName:String(result.data.account_name),bankName:String(match?.name||""),bankCode};
+  const network=FLW_PAYOUT_ROUTES[country]?.mobile.find(x=>x.code===bankCode);
+  return {verified:true,accountName:String(result.data.account_name),bankName:String(match?.name||network?.name||""),bankCode};
 }
 async function savePayoutAccount(user: any, body: Record<string, any>) {
   const { data: profile, error: profileError } = await db.from("profiles").select("account_type").eq("id", user.id).maybeSingle();
@@ -555,6 +556,9 @@ async function savePayoutAccount(user: any, body: Record<string, any>) {
     const mobileDigits=accountNumber.replace(/\\D/g,"");
     if(!/^[0-9]{7,15}$/.test(mobileDigits)) throw new Error("Enter a valid mobile number with country code.");
     accountNumber="+"+mobileDigits;
+    const resolved=await resolveFlutterwaveAccount(payoutCountry,mobileDigits,bankCode,"mobile_money");
+    if(!resolved.verified||!resolved.accountName) throw new Error("Flutterwave could not verify this mobile-money account.");
+    accountName=resolved.accountName;
   } else throw new Error("Choose a supported payout method.");
   const details={accountName,bank,bankCode,accountNumber,country:payoutCountry,residenceCountry,payoutCountry,method,currency,branchCode,mobileNetwork,...beneficiary};
   const {error}=await db.from("payout_accounts").upsert({creator_id:user.id,provider:"flutterwave",account_details:details,fee_agreement_accepted_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"creator_id"});
@@ -710,7 +714,7 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     if (action === "create-checkout") return reply(await createCheckout(user, body));
     if (action === "get-payout-options") return reply(await getPayoutOptions(user, body));
-    if (action === "resolve-payout-account") { const country=String(body.country||"").toUpperCase(); const accountNumber=String(body.accountNumber||"").trim().replace(/\\s+/g,""); const bankCode=String(body.bankCode||"").trim(); if(!FLW_PAYOUT_ROUTES[country]?.bank) throw new Error("Bank payouts are not available for this country."); if(!accountNumber||!/^[A-Za-z0-9-]{4,34}$/.test(accountNumber)) throw new Error("Enter a valid account number or IBAN."); if(!bankCode) return reply({ok:true,requiresBankSelection:true}); const resolved=await resolveFlutterwaveAccount(country,accountNumber,bankCode); return reply({ok:true,...resolved}); }
+    if (action === "resolve-payout-account") { const country=String(body.country||"").toUpperCase(); const accountNumber=String(body.accountNumber||"").trim().replace(/\\s+/g,""); const bankCode=String(body.bankCode||"").trim(); const method=String(body.method||"bank"); if(method==="bank"&&!FLW_PAYOUT_ROUTES[country]?.bank) throw new Error("Bank payouts are not available for this country."); if(method==="mobile_money"&&!FLW_PAYOUT_ROUTES[country]?.mobile?.length) throw new Error("Mobile-money payouts are not available for this country."); if(!accountNumber||!/^[A-Za-z0-9-]{4,34}$/.test(accountNumber)) throw new Error("Enter a valid account number or IBAN."); if(!bankCode) return reply({ok:true,requiresBankSelection:true}); const resolved=await resolveFlutterwaveAccount(country,accountNumber,bankCode,method); return reply({ok:true,...resolved}); }
     if (action === "get-payout-branches") { const branches=await flutterwaveBranches(String(body.bankId||"")); return reply({ok:true,branches:branches.map(b=>({code:String(b.branch_code||""),name:String(b.branch_name||""),swiftCode:String(b.swift_code||b.bic||"")})).filter(b=>b.code&&b.name)}); }
     if (action === "quote-ad-fee") return reply(await quoteAdFee(user, body));
     if (action === "save-payout-account") return reply(await savePayoutAccount(user, body));
