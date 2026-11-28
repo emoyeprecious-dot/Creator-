@@ -19,6 +19,8 @@ fetch('https://dence-translate.onrender.com/languages',{headers:{Accept:'applica
 function languageForCountry(code){return countryLanguage[String(code||'').toUpperCase()]||'en';}
 function languageName(code){return languageOptions.find(x=>x.code===code)?.name||'English';}
 function savedLanguage(){try{return JSON.parse(localStorage.getItem(languageStorageKey)||'null')}catch(e){return null}}
+// Apply a manually selected language immediately, before country detection finishes.
+if(!creatorLanguageScope){const preference=savedLanguage();if(preference?.manual&&languageOptions.some(x=>x.code===preference.code))applyLanguage(preference.code,false,false);}
 function applyLanguage(code,manual=true,persist=true){const valid=languageOptions.some(x=>x.code===code)?code:'en';window.DenseLanguage={code:valid,name:languageName(valid),manual:!!manual};if(manual&&persist){try{localStorage.setItem(languageStorageKey,JSON.stringify({code:valid,manual:true}))}catch(e){}}const label=document.getElementById('languagePickerLabel');if(label)label.textContent=languageName(valid);const studioLabel=document.getElementById('studioLanguagePickerLabel');if(studioLabel)studioLabel.textContent=languageName(valid);window.dispatchEvent(new CustomEvent('dense-language-change',{detail:window.DenseLanguage}));}
 
 let selected=null;

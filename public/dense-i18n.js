@@ -99,11 +99,11 @@ async function applyLanguage(code){
  const target=String(code||'en').toLowerCase();if(!/^[a-z]{2,3}$/.test(target))return;
  activeLanguage=target;document.documentElement.lang=target;document.documentElement.dir=['ar','he','fa','ur'].includes(target)?'rtl':'ltr';
  document.querySelectorAll('[data-dense-translated]').forEach(el=>el.removeAttribute('data-dense-translated'));
- if(target==='en'){restoreOriginals();return;}
+ if(target==='en'){restoreOriginals();window.dispatchEvent(new Event('dense-language-ready'));return;}
  if(working){rerunRequested=true;return;}working=true;
  try{await translateTextNodes();await translateAttrs();}
  catch(error){console.error('[Dense translation] Translation failed:',error);}
- finally{working=false;if(rerunRequested||activeLanguage!==target){rerunRequested=false;queueMicrotask(()=>applyLanguage(activeLanguage));}}
+ finally{working=false;if(rerunRequested||activeLanguage!==target){rerunRequested=false;queueMicrotask(()=>applyLanguage(activeLanguage));}else{window.dispatchEvent(new Event('dense-language-ready'));}}
 }
 function restoreOriginals(){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
