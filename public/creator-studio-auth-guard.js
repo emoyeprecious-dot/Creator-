@@ -28,5 +28,5 @@
   localStorage.setItem(key,JSON.stringify({...old,profile:{...(old.profile||{}),name:safeName,slug},account}));
   const requested=new URLSearchParams(location.search).get('creator');
   if(requested!==slug){const nextUrl=new URL(location.href);nextUrl.searchParams.set('creator',slug);location.replace(nextUrl.toString());return;}
- }catch(error){console.error('[Creator auth]',error);alert(error.message||'Please sign in to continue.');location.href='/creator-signup.html?mode=signin';}
+ }catch(error){console.error('[Creator auth]',error);window.denseNotify?.(error.message||'Please sign in to continue.','error',2600);setTimeout(()=>{location.href='/creator-signup.html?mode=signin';},1500);}
 })();
