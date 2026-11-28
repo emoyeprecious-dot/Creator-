@@ -491,6 +491,19 @@ function policyScope(policy: Record<string, any>) {
   return ["africa", "international", "all"].includes(value) ? value : "all";
 }
 
+async function resolveFlutterwaveAccount(country:string,accountNumber:string,bankCode:string) {
+  if(!FLW_SECRET_KEY) throw new Error("Flutterwave secret key is not configured.");
+  if(!["NG","GH"].includes(country)) throw new Error("Flutterwave account-name verification is not available for this payout country through the current API.");
+  const response=await fetch("https://api.flutterwave.com/v3/accounts/resolve",{
+    method:"POST",headers:{Authorization:"Bearer "+FLW_SECRET_KEY,"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({account_number:accountNumber,account_bank:bankCode,country})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.status!=="success"||!result.data?.account_name) throw new Error(String(result.message||"Flutterwave could not verify this account. Check the account number and bank."));
+  const banks=await flutterwaveBanks(country);
+  const match=banks.find(b=>String(b.code)===bankCode);
+  return {verified:true,accountName:String(result.data.account_name),bankName:String(match?.name||""),bankCode};
+}
 async function savePayoutAccount(user: any, body: Record<string, any>) {
   const { data: profile, error: profileError } = await db.from("profiles").select("account_type").eq("id", user.id).maybeSingle();
   if (profileError) throw profileError;
@@ -502,7 +515,7 @@ async function savePayoutAccount(user: any, body: Record<string, any>) {
   const accountName=String(body.accountName||"").trim();
   let accountNumber=String(body.accountNumber||"").trim().replace(/\\s+/g,"");
   const currency=String(body.currency||"").toUpperCase();
-  if(!/^[A-Z]{2}$/.test(residenceCountry)||!route||!accountName||currency!==route.currency) throw new Error("Choose a valid payout country and enter the account holder's name.");
+  if(!/^[A-Z]{2}$/.test(residenceCountry)||!route||currency!==route.currency) throw new Error("Choose a valid payout country and currency.");
   if(FLW_PAYOUT_ROUTES[residenceCountry] && payoutCountry!==residenceCountry) throw new Error("Choose your residence country as the payout country.");
   if(!FLW_PAYOUT_ROUTES[residenceCountry] && payoutCountry===residenceCountry) throw new Error("Choose one of the supported payout countries.");
   if(body.agreementAccepted!==true) throw new Error("Accept the payout terms to continue.");
@@ -512,11 +525,15 @@ async function savePayoutAccount(user: any, body: Record<string, any>) {
     if(!route.bank) throw new Error("Bank payouts are not available for this country.");
     bank=String(body.bank||"").trim(); bankCode=String(body.bankCode||"").trim(); branchCode=String(body.branchCode||"").trim();
     if(!bankCode || !accountNumber || !/^[A-Za-z0-9-]{4,34}$/.test(accountNumber)) throw new Error("Enter valid bank account details.");
+    const resolved=await resolveFlutterwaveAccount(payoutCountry,accountNumber,bankCode);
+    if(!resolved.verified||!resolved.accountName) throw new Error("Flutterwave could not verify this bank account. Check the account number and bank.");
+    accountName=resolved.accountName;
     const banks=await flutterwaveBanks(payoutCountry);
     const match=banks.find(b=>String(b.code)===bankCode);
     if(!match) throw new Error("Select a bank supported for this payout country.");
     const type=String(match.provider_type||match.type||"").toLowerCase();
     if(type && !type.includes("bank")) throw new Error("Select a bank account, not a mobile-money provider.");
+    bank=String(match.name||bank);
     if(!!match.has_branches) {
       if(!branchCode) throw new Error("Select the bank branch.");
       const branches=await flutterwaveBranches(match.id);
@@ -693,6 +710,7 @@ Deno.serve(async (req: Request) => {
     const user = await getUser(req);
     if (action === "create-checkout") return reply(await createCheckout(user, body));
     if (action === "get-payout-options") return reply(await getPayoutOptions(user, body));
+    if (action === "resolve-payout-account") { const country=String(body.country||"").toUpperCase(); const accountNumber=String(body.accountNumber||"").trim().replace(/\\s+/g,""); const bankCode=String(body.bankCode||"").trim(); if(!FLW_PAYOUT_ROUTES[country]?.bank) throw new Error("Bank payouts are not available for this country."); if(!accountNumber||!/^[A-Za-z0-9-]{4,34}$/.test(accountNumber)) throw new Error("Enter a valid account number or IBAN."); if(!bankCode) return reply({ok:true,requiresBankSelection:true}); const resolved=await resolveFlutterwaveAccount(country,accountNumber,bankCode); return reply({ok:true,...resolved}); }
     if (action === "get-payout-branches") { const branches=await flutterwaveBranches(String(body.bankId||"")); return reply({ok:true,branches:branches.map(b=>({code:String(b.branch_code||""),name:String(b.branch_name||""),swiftCode:String(b.swift_code||b.bic||"")})).filter(b=>b.code&&b.name)}); }
     if (action === "quote-ad-fee") return reply(await quoteAdFee(user, body));
     if (action === "save-payout-account") return reply(await savePayoutAccount(user, body));
