@@ -4,7 +4,7 @@
   "short_name": "Admin",
   "description": "Dense administration workspace.",
   "start_url": "/admin/",
-  "scope": "/",
+  "scope": "/admin/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
