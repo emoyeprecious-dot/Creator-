@@ -238,9 +238,10 @@ async function refreshAllOnce(){
  records=cp.map(p=>{const pr=profiles.find(x=>x.id===p.user_id)||{};return {user_id:p.user_id,slug:p.slug,name:p.display_name||pr.display_name||'Creator',email:pr.email||'',published:p.is_published!==false,profile:p};});
  categories=cats;
  creations=cr.map(c=>{const cat=cats.find(x=>x.id===c.category_id);return {...c,category_name:cat?.name||c.custom_category||'',media_url:'',media_type:''};});
- spotlights=sp.map(item=>({...item,preview_url:/^https?:\\/\\//i.test(String(item.media_path||''))?item.media_path:''}));
+ spotlights=sp.map(item=>({...item,preview_url:/^https?:\/\//i.test(String(item.media_path||''))?item.media_path:''}));
  audience=profiles.filter(p=>p.account_type==='viewer').map(p=>({...p,type:'signup'}));
  const drawerFoot=$('drawer').querySelector('.drawer-foot');if(drawerFoot)drawerFoot.textContent='';
+ messages=[];notifications=[];transactions=[];payoutAccounts=[];payoutRequests=[];team=[];activity=[];ads=[];
  // Paint the primary sections immediately; no media signing or secondary tables block this.
  renderOverview();renderCreators();renderContent();renderCategories();renderSpotlights();renderAudience();
  // Phase 2: policy and secondary datasets load independently after the first paint.
@@ -277,7 +278,7 @@ async function loadAdminMediaPreviews(){
  const media=data||[];
  const mediaWithUrls=await Promise.all(media.map(async item=>{if(item.bucket_id==='external')return {...item,preview_url:item.object_path||''};if(item.bucket_id!=='creation-media'||!item.object_path)return {...item,preview_url:''};try{const signed=await client.storage.from('creation-media').createSignedUrl(item.object_path,3600);return {...item,preview_url:signed.error?'':(signed.data?.signedUrl||'')};}catch(error){console.warn('[Admin media preview] Could not sign media',item.id,error);return {...item,preview_url:''};}}));
  creations=creations.map(c=>{const md=mediaWithUrls.filter(x=>x.creation_id===c.id&&x.role==='reference').sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));return {...c,media_url:md[0]?.preview_url||'',media_type:md[0]?.media_type||''};});
- const signedSpotlights=await Promise.all(spotlights.map(async item=>{const path=String(item.media_path||'');if(!path||/^https?:\\/\\//i.test(path))return item;try{const signed=await client.storage.from('spotlights').createSignedUrl(path,3600);if(signed.error)throw signed.error;return {...item,preview_url:signed.data?.signedUrl||''};}catch(error){console.warn('[Admin spotlight preview] Could not load media',item.id,error);return {...item,preview_url:''};}}));
+ const signedSpotlights=await Promise.all(spotlights.map(async item=>{const path=String(item.media_path||'');if(!path||/^https?:\/\//i.test(path))return item;try{const signed=await client.storage.from('spotlights').createSignedUrl(path,3600);if(signed.error)throw signed.error;return {...item,preview_url:signed.data?.signedUrl||''};}catch(error){console.warn('[Admin spotlight preview] Could not load media',item.id,error);return {...item,preview_url:''};}}));
  spotlights=signedSpotlights;renderContent();renderSpotlights();
 }
 let refreshPromise=null;
