@@ -1,9 +1,9 @@
 {
   "id": "/admin/",
-  "name": "Dense Admin",
-  "short_name": "Admin",
-  "description": "Dense administration workspace.",
-  "start_url": "/admin/",
+  "name": "Dense Admin Workspace",
+  "short_name": "Dense Admin",
+  "description": "Standalone Dense platform administration app.",
+  "start_url": "/admin/?source=installed-admin",
   "scope": "/admin/",
   "display": "standalone",
   "orientation": "any",
@@ -11,7 +11,7 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/app-icon.svg",
+      "src": "/admin-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
