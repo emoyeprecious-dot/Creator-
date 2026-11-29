@@ -1,18 +1,19 @@
 {
   "rewrites": [
     {
-      "source": "/admin/",
-      "destination": "/admin/index.html"
-    },
-    {
       "source": "/creator/:slug",
       "destination": "/index.html?creator=:slug"
     }
   ],
   "redirects": [
     {
+      "source": "/admin/",
+      "destination": "/admin/index.html",
+      "permanent": false
+    },
+    {
       "source": "/admin",
-      "destination": "/admin/",
+      "destination": "/admin/index.html",
       "permanent": false
     },
     {
