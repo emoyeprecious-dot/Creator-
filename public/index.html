@@ -223,10 +223,6 @@ async function loadPublicCreatorFromSupabase(){
  await Promise.all(mediaRows.map(async row=>{
   const bucket=String(row.bucket_id||''),path=String(row.object_path||'');
   if(!bucket||!path)return;
-  // The admin role can read paid creation rows for moderation, but that does not grant
-  // entitlement to private attachments. Never request a signed URL for locked resources.
-  const studyRow=studyRows.find(study=>study.id===row.creation_id);
-  if(row.role==='attachment'&&(!studyRow||(studyRow.access_type!=='free'&&studyRow.has_access!==true)))return;
   let url=path;
   if(bucket!=='external'){
    try{
