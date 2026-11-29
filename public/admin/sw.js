@@ -1,0 +1,4 @@
+const CACHE_NAME="dense-admin-pwa-v1";
+self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(["/admin/","/admin-manifest.webmanifest","/admin-app-icon.svg"])));self.skipWaiting();});
+self.addEventListener("activate",event=>{event.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith("dense-admin-pwa-")&&key!==CACHE_NAME)await caches.delete(key);}await self.clients.claim();})());});
+self.addEventListener("fetch",event=>{const request=event.request,url=new URL(request.url);if(request.method!=="GET"||url.origin!==self.location.origin)return;if(request.mode==="navigate"&&url.pathname.startsWith("/admin/"))event.respondWith((async()=>{try{return await fetch(request,{cache:"no-store"});}catch(error){return(await caches.match("/admin/"))||Response.error();}})());});
