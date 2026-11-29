@@ -192,8 +192,8 @@ $('adminCountrySelect')?.addEventListener('change',()=>saveAdminCountry().catch(
 window.addEventListener('artistic-country-tools-ready',()=>{if(window.ArtisticCountryTools)window.ArtisticCountryTools.populateSelect($('adminCountrySelect'),window.ArtisticCountry?.code||'');});
 let dashboardAutoRetryTimer=null,dashboardLastLoadedAt=0,dashboardHealthStarted=false;
 async function finishDashboardStartup(){try{await loadAdminCountry();}catch(error){console.warn('[Dense Admin] Country settings could not load:',error);}if(!dashboardHealthStarted){dashboardHealthStarted=true;startHealthAutoMonitor();runSystemHealthCheck();}}
-function queueDashboardAutoRetry(delay=1800){if(dashboardAutoRetryTimer||!adminUser)return;dashboardAutoRetryTimer=setTimeout(async()=>{dashboardAutoRetryTimer=null;if(!adminUser)return;const notice=$('adminLoadNotice');try{if(notice){notice.textContent='Still connecting to Dense data… retrying automatically.';notice.classList.remove('hidden');}await refreshAll();dashboardLastLoadedAt=Date.now();if(notice&&!adminLoadDiagnostics.some(item=>item.status==='failed')){notice.classList.add('hidden');notice.textContent='';}else if(notice)renderAdminLoadDiagnostics('Some dashboard data sources failed. Review the report below.');await finishDashboardStartup();}catch(error){console.error('[Dense Admin] Automatic dashboard retry failed:',error);if(notice)renderAdminLoadDiagnostics('Automatic retry failed: '+adminErrorText(error)+'. Dense will retry again shortly.');queueDashboardAutoRetry(3500);}},delay);}
-async function openApp(){document.body.classList.remove('admin-locked');$('gate').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('sessionLabel').textContent='ADMIN';const notice=$('adminLoadNotice');if(notice){notice.textContent='Loading your platform data…';notice.classList.remove('hidden');}['mCreators','mPublished','mDrafts','mCategories','mSpotlights','mAds','mAudience','mMessages'].forEach(id=>{const node=$(id);if(node)node.textContent='…';});$('latest').innerHTML='<div class="empty">Loading latest platform content…</div>';try{await refreshAll();dashboardLastLoadedAt=Date.now();if(notice&&!adminLoadDiagnostics.some(item=>item.status==='failed')){notice.classList.add('hidden');notice.textContent='';}else if(notice)renderAdminLoadDiagnostics('Some dashboard data sources failed. Review the report below.');await finishDashboardStartup();}catch(err){console.error('[Dense Admin] Initial data load failed; automatic retry scheduled:',err);if(notice)renderAdminLoadDiagnostics('Initial dashboard load failed: '+adminErrorText(err)+'. Dense is retrying automatically.');queueDashboardAutoRetry(1200);}}
+function queueDashboardAutoRetry(delay=1800){if(dashboardAutoRetryTimer||!adminUser)return;dashboardAutoRetryTimer=setTimeout(async()=>{dashboardAutoRetryTimer=null;if(!adminUser)return;const notice=$('adminLoadNotice');try{if(notice){notice.textContent='Still connecting to Dense data… retrying automatically.';notice.classList.remove('hidden');}await refreshAll();dashboardLastLoadedAt=Date.now();if(notice){notice.classList.add('hidden');notice.textContent='';}await finishDashboardStartup();}catch(error){console.error('[Dense Admin] Automatic dashboard retry failed:',error);if(notice){notice.textContent='Your admin session is active. Dashboard data is still loading and will retry automatically.';notice.classList.remove('hidden');}queueDashboardAutoRetry(3500);}},delay);}
+async function openApp(){document.body.classList.remove('admin-locked');$('gate').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('sessionLabel').textContent='ADMIN';const notice=$('adminLoadNotice');if(notice){notice.textContent='Loading your platform data…';notice.classList.remove('hidden');}['mCreators','mPublished','mDrafts','mCategories','mSpotlights','mAds','mAudience','mMessages'].forEach(id=>{const node=$(id);if(node)node.textContent='…';});$('latest').innerHTML='<div class="empty">Loading latest platform content…</div>';try{await refreshAll();dashboardLastLoadedAt=Date.now();if(notice){notice.classList.add('hidden');notice.textContent='';}await finishDashboardStartup();}catch(err){console.error('[Dense Admin] Initial data load failed; automatic retry scheduled:',err);if(notice){notice.textContent='Your administrator session is active. Loading platform data automatically…';notice.classList.remove('hidden');}queueDashboardAutoRetry(1200);}}
 $('logout').onclick=async()=>{try{if(client)await client.auth.signOut();}catch(e){console.error(e)}adminUser=null;if(dashboardAutoRetryTimer){clearTimeout(dashboardAutoRetryTimer);dashboardAutoRetryTimer=null;}dashboardLastLoadedAt=0;dashboardHealthStarted=false;document.body.classList.add('admin-locked');$('app').classList.add('hidden');$('gate').classList.remove('hidden');$('adminPass').value='';$('logout').classList.add('hidden');adminModeSet('signin');};
 function toggleDrawer(force){const open=typeof force==='boolean'?force:!$('drawer').classList.contains('open');$('drawer').classList.toggle('open',open);$('veil').classList.toggle('open',open);$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').setAttribute('aria-label',open?'Close navigation':'Open navigation');}
 let activeAdminPanel='main';
@@ -239,17 +239,12 @@ async function refreshAllOnce(){
   client.from('ad_campaigns').select('*').order('created_at',{ascending:false}),
   client.from('creation_media').select('*').order('sort_order')
  ];
- const queryNames=['profiles','creator_profiles','creations','categories','spotlights','messages','notifications','payments','payout_accounts','payouts','admin_team_members','admin_activity','ad_campaigns','creation_media'];
- adminLoadDiagnostics=[];
- const settled=await Promise.allSettled(queries.map(async(query,index)=>{
-  const started=performance.now();
-  try{const response=await query;if(response?.error)throw response.error;adminLoadDiagnostics[index]={name:queryNames[index],status:'loaded',durationMs:Math.round(performance.now()-started),message:'Loaded successfully'};return response?.data||[];}
-  catch(error){adminLoadDiagnostics[index]={name:queryNames[index],status:'failed',durationMs:Math.round(performance.now()-started),message:adminErrorText(error),code:error?.code||'',details:error?.details||'',hint:error?.hint||''};throw error;}
- }));
+ const settled=await Promise.allSettled(queries);
  const results=settled.map((result,index)=>{
-  if(result.status==='fulfilled')return result.value;
-  const error=result.reason;
-  console.error('[Dense Admin] '+queryNames[index]+' could not load:',error);
+  const failed=result.status==='rejected'||result.value?.error;
+  if(!failed)return result.value.data||[];
+  const error=result.status==='rejected'?result.reason:result.value.error;
+  console.error('[Dense Admin] '+['profiles','creator profiles','creations','categories','spotlights','messages','notifications','payments','payout accounts','payouts','team members','activity log','ad campaigns','creation media'][index]+' could not load:',error);
   if(index<=4)throw error;
   return [];
  });
@@ -259,22 +254,11 @@ async function refreshAllOnce(){
  spotlights=await Promise.all(sp.map(async item=>{const path=String(item.media_path||'');if(!path)return {...item,preview_url:''};if(/^https?:\/\//i.test(path))return {...item,preview_url:path};try{const signed=await client.storage.from('spotlights').createSignedUrl(path,3600);if(signed.error)throw signed.error;return {...item,preview_url:signed.data?.signedUrl||''};}catch(error){console.warn('[Admin spotlight preview] Could not load media',item.id,error);return {...item,preview_url:''};}}));messages=msg;notifications=noti;transactions=pay;payoutAccounts=payacc;payoutRequests=payreq;team=tm;activity=act;ads=ad;
  audience=profiles.filter(p=>p.account_type==='viewer').map(p=>({...p,type:'signup'}));
  const drawerFoot=$('drawer').querySelector('.drawer-foot');if(drawerFoot)drawerFoot.textContent='';
- let pol;
- try{pol=await setting('admin_policy',{oneTime:10,subscription:10,dailyFee:2000});adminLoadDiagnostics.push({name:'platform_settings (admin_policy)',status:'loaded',durationMs:0,message:'Loaded successfully'});}
- catch(error){adminLoadDiagnostics.push({name:'platform_settings (admin_policy)',status:'failed',durationMs:0,message:adminErrorText(error),code:error?.code||'',details:error?.details||'',hint:error?.hint||''});console.error('[Dense Admin] platform_settings (admin_policy) could not load:',error);throw error;}
- policy={...policy,...pol};
+ const pol=await setting('admin_policy',{oneTime:10,subscription:10,dailyFee:2000});policy={...policy,...pol};
  $('payoutPolicyForm').elements.payoutsEnabled.checked=policy.payoutsEnabled!==false;$('payoutPolicyForm').elements.minimumPayout.value=policy.minimumPayout??0;
  $('commissionForm').elements.commissionMode.value=policy.commissionMode||'regional';$('commissionForm').elements.oneTime.value=policy.oneTime??10;$('commissionForm').elements.subscription.value=policy.subscription??10;$('commissionForm').elements.oneTimeAfrica.value=policy.oneTimeAfrica??policy.oneTime??10;$('commissionForm').elements.subscriptionAfrica.value=policy.subscriptionAfrica??policy.subscription??10;$('commissionForm').elements.oneTimeInternational.value=policy.oneTimeInternational??policy.oneTime??10;$('commissionForm').elements.subscriptionInternational.value=policy.subscriptionInternational??policy.subscription??10;$('commissionForm').elements.oneTimeFlatFee.value=policy.oneTimeFlatFee??0;$('commissionForm').elements.subscriptionFlatFee.value=policy.subscriptionFlatFee??0;$('commissionForm').elements.flatFeePayer.value=policy.flatFeePayer||'creator';$('commissionForm').elements.minimumPayout.value=policy.minimumPayout??0;$('commissionForm').elements.payoutsEnabled.value=String(policy.payoutsEnabled!==false);$('adForm').elements.dailyFeeAfrica.value=policy.dailyFeeAfrica??policy.dailyFee??2000;$('adForm').elements.dailyFeeInternational.value=policy.dailyFeeInternational??policy.dailyFee??2000;$('adAfricaCurrency').textContent=policy.dailyFeeCurrency||window.ArtisticCountry?.currency||'USD';$('adInternationalCurrency').textContent=policy.dailyFeeCurrency||window.ArtisticCountry?.currency||'USD';$('adPricingCurrency').textContent=policy.dailyFeeCurrency||window.ArtisticCountry?.currency||'USD';
  $('commissionSaved').textContent='Current policy: '+(policy.commissionMode==='global'?'Global':'Regional')+' · Africa '+(policy.oneTimeAfrica??policy.oneTime??10)+'% / '+(policy.subscriptionAfrica??policy.subscription??10)+'% · International '+(policy.oneTimeInternational??policy.oneTime??10)+'% / '+(policy.subscriptionInternational??policy.subscription??10)+'% · '+money(policy.oneTimeFlatFee||0)+' one-time fixed fee · '+money(policy.subscriptionFlatFee||0)+' subscription fixed fee.';$('adSaved').textContent='African daily fee: '+money(policy.dailyFeeAfrica??policy.dailyFee??2000,policy.dailyFeeCurrency||'NGN')+' · International daily fee: '+money(policy.dailyFeeInternational??policy.dailyFee??2000,policy.dailyFeeCurrency||'NGN')+'.';
  renderCreatorNotify();renderOverview();renderCreators();renderContent();renderCategories();renderSpotlights();renderMessages();renderAudience();renderAds();renderPayouts();renderTransactions();renderTeam();renderActivity();
-}
-let adminLoadDiagnostics=[];
-function adminErrorText(error){return String(error?.message||error?.details||error?.hint||error||'Unknown error');}
-function renderAdminLoadDiagnostics(finalError){
- const notice=$('adminLoadNotice');if(!notice)return;
- const rows=adminLoadDiagnostics.map(item=>'<div style="padding:7px 0;border-top:1px solid #eadfc9"><strong>'+esc(item.name)+'</strong> · '+esc(item.status)+' · '+esc(item.durationMs)+' ms'+(item.status==='failed'?'<div style="margin-top:3px;color:#9b3028;overflow-wrap:anywhere">'+esc(item.message)+(item.code?' · code: '+esc(item.code):'')+(item.details?' · '+esc(item.details):'')+(item.hint?' · hint: '+esc(item.hint):'')+'</div>':'')+'</div>').join('');
- notice.innerHTML='<strong>Dashboard loading diagnostics</strong><div style="margin-top:5px">'+esc(finalError||'One or more dashboard requests did not complete.')+'</div><div style="margin-top:8px">'+(rows||'<div>No database request results were recorded. Check the admin session and Supabase connection.</div>')+'</div><div style="margin-top:8px;font-size:10px;color:#76551e">This report identifies the table/request and the backend error returned by Supabase.</div>';
- notice.classList.remove('hidden');
 }
 let refreshPromise=null;
 async function refreshAll(){
@@ -287,11 +271,11 @@ async function refreshAll(){
   let lastError;
   for(let attempt=0;attempt<4;attempt++){
    try{
-    const {data:{user},error:sessionError}=await client.auth.getUser();
+    const {data:{session},error:sessionError}=await client.auth.getSession();
     if(sessionError)throw sessionError;
-    if(!user)throw new Error('Your administrator sign-in is not ready yet. Dense is waiting for the secure session to finish restoring.');
+    if(!session)throw new Error('Your administrator session is still being restored. Retrying…');
     await refreshAllOnce();
-    if(notice&&!adminLoadDiagnostics.some(item=>item.status==='failed')){notice.classList.add('hidden');notice.textContent='';}else if(notice)renderAdminLoadDiagnostics('Some dashboard data sources failed. Review the report below.');
+    if(notice){notice.classList.add('hidden');notice.textContent='';}
     return true;
    }catch(error){
     lastError=error;
@@ -299,7 +283,7 @@ async function refreshAll(){
     if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
    }
   }
-  if(notice)renderAdminLoadDiagnostics('Dashboard load failed after 4 attempts: '+adminErrorText(lastError)+'. Tap Refresh data to run the checks again.');
+  if(notice){notice.textContent='Some dashboard data could not be loaded after automatic retries: '+(lastError?.message||'Unknown backend error')+'. Tap Refresh data to try again.';notice.classList.remove('hidden');}
   throw lastError||new Error('Dashboard data could not be loaded.');
  })();
  try{return await refreshPromise;}
