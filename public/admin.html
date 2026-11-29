@@ -223,7 +223,7 @@ function mediaHtml(src,type){if(!src)return '';const video=String(type||'').toLo
 function creatorName(id){return records.find(r=>r.user_id===id)?.name||'Unknown creator';}
 function creationLine(c){const hidden=!!c.admin_hidden,creator=creatorName(c.creator_id);return '<div class="line"><div class="admin-line-main">'+mediaHtml(c.media_url,c.media_type)+'<div><strong>'+esc(c.title||'Untitled creation')+'</strong><p>'+esc(creator)+' · '+esc(c.category_name||'Uncategorised')+' · '+(hidden?'Hidden':c.is_published?'Published':'Draft')+' · '+esc(c.access_type||'free')+'</p></div></div><div class="actions">'+(c.is_featured?'<span class="pill">Featured</span>':'')+'<button class="btn light" data-action="feature" data-id="'+c.id+'">'+(c.is_featured?'Unfeature':'Feature')+'</button><button class="btn light" data-action="hide" data-id="'+c.id+'">'+(hidden?'Restore':'Hide')+'</button><button class="btn danger" data-action="delete-creation" data-id="'+c.id+'">Remove</button></div></div>';}
 async function refreshAllOnce(){
- const queries=[
+ const results=await Promise.all([
   client.from('profiles').select('id,email,display_name,account_type,created_at'),
   client.from('creator_profiles').select('*'),
   client.from('creations').select('*').order('created_at',{ascending:false}),
@@ -238,23 +238,15 @@ async function refreshAllOnce(){
   client.from('admin_activity').select('*').order('created_at',{ascending:false}).limit(150),
   client.from('ad_campaigns').select('*').order('created_at',{ascending:false}),
   client.from('creation_media').select('*').order('sort_order')
- ];
- const settled=await Promise.allSettled(queries);
- const results=settled.map((result,index)=>{
-  const failed=result.status==='rejected'||result.value?.error;
-  if(!failed)return result.value.data||[];
-  const error=result.status==='rejected'?result.reason:result.value.error;
-  console.error('[Dense Admin] '+['profiles','creator profiles','creations','categories','spotlights','messages','notifications','payments','payout accounts','payouts','team members','activity log','ad campaigns','creation media'][index]+' could not load:',error);
-  if(index<=4)throw error;
-  return [];
- });
- const [profiles,cp,cr,cats,sp,msg,noti,pay,payacc,payreq,tm,act,ad,media]=results;
+ ]);
+ for(const r of results)if(r.error)throw r.error;
+ const [profiles,cp,cr,cats,sp,msg,noti,pay,payacc,payreq,tm,act,ad,media]=results.map(x=>x.data||[]);
  records=cp.map(p=>{const pr=profiles.find(x=>x.id===p.user_id)||{};return {user_id:p.user_id,slug:p.slug,name:p.display_name||pr.display_name||'Creator',email:pr.email||'',published:p.is_published!==false,profile:p};});
  categories=cats;const mediaWithUrls=await Promise.all(media.map(async item=>{if(item.bucket_id==='external')return {...item,preview_url:item.object_path||''};if(item.bucket_id!=='creation-media'||!item.object_path)return {...item,preview_url:''};try{const signed=await client.storage.from('creation-media').createSignedUrl(item.object_path,3600);return {...item,preview_url:signed.error?'':(signed.data?.signedUrl||'')};}catch(error){console.warn('[Admin media preview] Could not sign media',item.id,error);return {...item,preview_url:''};}}));creations=cr.map(c=>{const cat=cats.find(x=>x.id===c.category_id);const md=mediaWithUrls.filter(x=>x.creation_id===c.id&&x.role==='reference').sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));return {...c,category_name:cat?.name||c.custom_category||'',media_url:md[0]?.preview_url||'',media_type:md[0]?.media_type||''};});
  spotlights=await Promise.all(sp.map(async item=>{const path=String(item.media_path||'');if(!path)return {...item,preview_url:''};if(/^https?:\/\//i.test(path))return {...item,preview_url:path};try{const signed=await client.storage.from('spotlights').createSignedUrl(path,3600);if(signed.error)throw signed.error;return {...item,preview_url:signed.data?.signedUrl||''};}catch(error){console.warn('[Admin spotlight preview] Could not load media',item.id,error);return {...item,preview_url:''};}}));messages=msg;notifications=noti;transactions=pay;payoutAccounts=payacc;payoutRequests=payreq;team=tm;activity=act;ads=ad;
  audience=profiles.filter(p=>p.account_type==='viewer').map(p=>({...p,type:'signup'}));
  const drawerFoot=$('drawer').querySelector('.drawer-foot');if(drawerFoot)drawerFoot.textContent='';
- let pol={oneTime:10,subscription:10,dailyFee:2000};try{pol=await setting('admin_policy',pol)||pol;}catch(error){console.warn('[Dense Admin] Optional platform policy settings could not load; dashboard data will still be shown:',error);}policy={...policy,...pol};
+ const pol=await setting('admin_policy',{oneTime:10,subscription:10,dailyFee:2000});policy={...policy,...pol};
  $('payoutPolicyForm').elements.payoutsEnabled.checked=policy.payoutsEnabled!==false;$('payoutPolicyForm').elements.minimumPayout.value=policy.minimumPayout??0;
  $('commissionForm').elements.commissionMode.value=policy.commissionMode||'regional';$('commissionForm').elements.oneTime.value=policy.oneTime??10;$('commissionForm').elements.subscription.value=policy.subscription??10;$('commissionForm').elements.oneTimeAfrica.value=policy.oneTimeAfrica??policy.oneTime??10;$('commissionForm').elements.subscriptionAfrica.value=policy.subscriptionAfrica??policy.subscription??10;$('commissionForm').elements.oneTimeInternational.value=policy.oneTimeInternational??policy.oneTime??10;$('commissionForm').elements.subscriptionInternational.value=policy.subscriptionInternational??policy.subscription??10;$('commissionForm').elements.oneTimeFlatFee.value=policy.oneTimeFlatFee??0;$('commissionForm').elements.subscriptionFlatFee.value=policy.subscriptionFlatFee??0;$('commissionForm').elements.flatFeePayer.value=policy.flatFeePayer||'creator';$('commissionForm').elements.minimumPayout.value=policy.minimumPayout??0;$('commissionForm').elements.payoutsEnabled.value=String(policy.payoutsEnabled!==false);$('adForm').elements.dailyFeeAfrica.value=policy.dailyFeeAfrica??policy.dailyFee??2000;$('adForm').elements.dailyFeeInternational.value=policy.dailyFeeInternational??policy.dailyFee??2000;$('adAfricaCurrency').textContent=policy.dailyFeeCurrency||window.ArtisticCountry?.currency||'USD';$('adInternationalCurrency').textContent=policy.dailyFeeCurrency||window.ArtisticCountry?.currency||'USD';$('adPricingCurrency').textContent=policy.dailyFeeCurrency||window.ArtisticCountry?.currency||'USD';
  $('commissionSaved').textContent='Current policy: '+(policy.commissionMode==='global'?'Global':'Regional')+' · Africa '+(policy.oneTimeAfrica??policy.oneTime??10)+'% / '+(policy.subscriptionAfrica??policy.subscription??10)+'% · International '+(policy.oneTimeInternational??policy.oneTime??10)+'% / '+(policy.subscriptionInternational??policy.subscription??10)+'% · '+money(policy.oneTimeFlatFee||0)+' one-time fixed fee · '+money(policy.subscriptionFlatFee||0)+' subscription fixed fee.';$('adSaved').textContent='African daily fee: '+money(policy.dailyFeeAfrica??policy.dailyFee??2000,policy.dailyFeeCurrency||'NGN')+' · International daily fee: '+money(policy.dailyFeeInternational??policy.dailyFee??2000,policy.dailyFeeCurrency||'NGN')+'.';
@@ -267,20 +259,17 @@ async function refreshAll(){
  refreshPromise=(async()=>{
   const previous=button?.textContent||'Refresh data';
   if(button){button.disabled=true;button.textContent='Loading…';}
-  if(notice){notice.textContent='Loading your dashboard data…';notice.classList.remove('hidden');}
+  if(notice){notice.classList.add('hidden');notice.textContent='';}
   let lastError;
-  for(let attempt=0;attempt<4;attempt++){
+  for(let attempt=0;attempt<3;attempt++){
    try{
-    const {data:{session},error:sessionError}=await client.auth.getSession();
-    if(sessionError)throw sessionError;
-    if(!session)throw new Error('Your administrator session is still being restored. Retrying…');
     await refreshAllOnce();
     if(notice){notice.classList.add('hidden');notice.textContent='';}
     return true;
    }catch(error){
     lastError=error;
     console.error('[Dense Admin] Data load attempt '+(attempt+1)+' failed:',error);
-    if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,650*(attempt+1)));
    }
   }
   if(notice){notice.textContent='Some dashboard data could not be loaded after automatic retries: '+(lastError?.message||'Unknown backend error')+'. Tap Refresh data to try again.';notice.classList.remove('hidden');}
