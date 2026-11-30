@@ -63,7 +63,7 @@
     try{
      const {error}=await client.auth.updateUser({password:pass});if(error)throw error;
      await client.auth.signOut();
-     if(realm==='creator')location.replace('/creator-signup.html?mode=signin&notice=password-updated');
+     if(realm==='creator'){const {data:creator,error:creatorError}=await client.from('creator_profiles').select('slug').eq('user_id',user.id).maybeSingle();if(creatorError)throw creatorError;if(!creator?.slug)throw new Error('Your creator profile is not ready yet. Please contact support.');location.replace('/creator-studio.html?creator='+encodeURIComponent(creator.slug));}
      else{const returnTo=params.get('returnTo');let destination='/';if(returnTo){try{const u=new URL(returnTo,location.origin);if(u.origin===location.origin)destination=u.href;}catch(_){}}location.replace(destination);}
     }catch(e){showError(e);button.disabled=false;button.textContent='Update password';}
    });
