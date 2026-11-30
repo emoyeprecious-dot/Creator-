@@ -34,10 +34,11 @@ async function handler(req,res){
     const q=new URLSearchParams({from,to,teamId:team});
     const result=await request('https://api.vercel.com/v1/billing/charges?'+q,{Authorization:'Bearer '+process.env.VERCEL_BILLING_TOKEN,'Accept-Encoding':'gzip'});
     const charges=parseLines(result.text);const totals=new Map();
-    for(const row of charges){const amount=Number(row.BilledCost??row.billedCost??row.cost??0);const currency=String(row.BillingCurrency??row.billingCurrency??'USD').toUpperCase();if(Number.isFinite(amount))totals.set(currency,(totals.get(currency)||0)+amount);}
-    for(const [currency,amount] of totals)costs.push({provider:'Vercel',currency,amount,source:'Vercel billing charges',actual:true});
+    for(const row of charges){const amount=Number(row.BilledCost??row.billedCost??row.cost??0);const currency=String(row.BillingCurrency??row.billingCurrency??'USD').toUpperCase();const stamp=row.ChargePeriodStart??row.chargePeriodStart??row.UsageStart??row.usageStart??row.ChargePeriodEnd??row.chargePeriodEnd;const month=stamp?String(stamp).slice(0,7):fromDay.slice(0,7);if(Number.isFinite(amount)){const key=currency+'|'+month;totals.set(key,(totals.get(key)||0)+amount);}}
+    for(const [key,amount] of totals){const [currency,month]=key.split('|');costs.push({provider:'Vercel',currency,month,amount,source:'Vercel billing charges',actual:true});}
     const total=charges.length+' billing records';
-    addProvider('Vercel','connected',total,totals.size===1?[...totals.values()][0]:null,charges.length?'FOCUS billing charges':'No charge records returned for this period.');
+    const current=fromDay.slice(0,7),currentTotal=[...totals].filter(([key])=>key.endsWith('|'+current)).reduce((n,[,v])=>n+v,0);
+    addProvider('Vercel','connected',total,totals.size?currentTotal:null,charges.length?'FOCUS billing charges':'No charge records returned for this period.');
    }catch(e){errors.push('Vercel: '+e.message);addProvider('Vercel','error','Unavailable',null,e.message);}
   })());
 
@@ -63,12 +64,13 @@ async function handler(req,res){
      const r=await request('https://api.flutterwave.com/v3/settlements?'+q,{Authorization:'Bearer '+process.env.FLUTTERWAVE_SECRET_KEY,Accept:'application/json'});
      const body=JSON.parse(r.text),rows=Array.isArray(body.data)?body.data:[];
      count+=rows.length;
-     for(const row of rows){const currency=String(row.currency||'NGN').toUpperCase();const fee=Number(row.app_fee||0)+Number(row.merchant_fee||0)+Number(row.stampduty_charge||0);if(Number.isFinite(fee))totals.set(currency,(totals.get(currency)||0)+fee);}
+     for(const row of rows){const currency=String(row.currency||'NGN').toUpperCase();const fee=Number(row.app_fee||0)+Number(row.merchant_fee||0)+Number(row.stampduty_charge||0);const stamp=row.transaction_date||row.created_at||row.processed_date;const month=stamp?String(stamp).slice(0,7):fromDay.slice(0,7);if(Number.isFinite(fee)){const key=currency+'|'+month;totals.set(key,(totals.get(key)||0)+fee);}}
      const pages=Number(body.meta?.page_info?.total_pages||body.meta?.total_pages||body.meta?.page_info?.totalPages||page);
      if(page>=pages||rows.length===0)break;
     }
-    for(const [currency,amount] of totals)costs.push({provider:'Flutterwave',currency,amount,source:'Flutterwave settlement fee fields',actual:true});
-    addProvider('Flutterwave','connected',count+' settlements',totals.size===1?[...totals.values()][0]:null,'Settlement fees and stamp duty, grouped by settlement currency.');
+    for(const [key,amount] of totals){const [currency,month]=key.split('|');costs.push({provider:'Flutterwave',currency,month,amount,source:'Flutterwave settlement fee fields',actual:true});}
+    const current=fromDay.slice(0,7),currentTotal=[...totals].filter(([key])=>key.endsWith('|'+current)).reduce((n,[,v])=>n+v,0);
+    addProvider('Flutterwave','connected',count+' settlements',totals.size?currentTotal:null,'Current-month fees and stamp duty; monthly records retained separately.');
    }catch(e){errors.push('Flutterwave: '+e.message);addProvider('Flutterwave','error','Unavailable',null,e.message);}
   })());
 
