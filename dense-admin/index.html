@@ -167,7 +167,8 @@ body{font-size:12px;overflow-x:hidden}
   load('payouts',c.from('payouts').select('*').order('requested_at',{ascending:false}).limit(2000)),
   load('payment_refunds',c.from('payment_refunds').select('*').order('created_at',{ascending:false}).limit(2000)),
   load('ad_campaigns',c.from('ad_campaigns').select('*').order('created_at',{ascending:false}).limit(1500)),
-  load('subscriptions',c.from('subscriptions').select('*').order('created_at',{ascending:false}).limit(2000))
+  load('subscriptions',c.from('subscriptions').select('*').order('created_at',{ascending:false}).limit(2000)),
+  load('platform_settings',c.from('platform_settings').select('key,value,updated_at'))
  ];
  const results=await Promise.allSettled(jobs);const names=['profiles','creator_profiles','creations','payments','earnings','creator_follows','platform_fee_charges','payouts','payment_refunds','ad_campaigns','subscriptions'];state.cache.loadErrors={};results.forEach((r,i)=>{if(r.status==='rejected'){state.cache[names[i]]=state.cache[names[i]]||[];state.cache.loadErrors[names[i]]=r.reason?.message||String(r.reason)}});
  const profiles=state.cache.profiles||[],creators=state.cache.creator_profiles||[],creations=state.cache.creations||[],payments=state.cache.payments||[];
@@ -181,7 +182,7 @@ function previewCell(x){
  const url=x.preview_url||x.signed_url||x.media_url||'',id=x.preview_id||((x.kind||'creation')+':'+x.id),type=(x.media_type||'').toLowerCase();
  if(!url)return '<span class="small muted">'+esc(x.preview_error||'No media preview')+'</span>';
  const image=type.startsWith('image')||/\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(url),video=type==='video'||type.startsWith('video/')||/\.(mp4|webm|mov)(\?|$)/i.test(url);
- const visual=image?'<img class="media-thumb" src="'+esc(url)+'" alt="" loading="lazy">':video?'<video class="media-thumb media-video-thumb" muted playsinline preload="metadata" src="'+esc(url)+'"></video>':'<span class="media-play">▤</span>';
+ const pdf=(type==='application/pdf'||/\.pdf(\?|$)/i.test(x.object_path||x.media_path||x.name||''));const visual=image?'<img class="media-thumb" src="'+esc(url)+'" alt="" loading="lazy">':video?'<video class="media-thumb media-video-thumb" muted playsinline preload="metadata" src="'+esc(url)+'"></video>':pdf?'<span class="media-play pdf-preview-icon">PDF</span>':'<span class="media-play">▤</span>';
  return '<button class="media-preview" type="button" data-media-preview="'+esc(id)+'" aria-label="Preview '+esc(x.caption||x.title||x.name||'uploaded media')+'">'+visual+(video?'<span class="media-play-overlay">▶</span>':'')+'</button>';
 }
 function renderMedia(){
@@ -196,10 +197,10 @@ async function openMediaPreview(id){
   if(!x){const {data,error}=await state.client.functions.invoke('admin-media-library');if(error)throw error;if(data?.error)throw Error(data.error);state.cache.media=data.media||[];state.cache.spotlights=data.spotlights||[];state.cache.ad_campaigns=data.ad_campaigns||[];x=[...state.cache.media,...state.cache.spotlights,...state.cache.ad_campaigns].find(m=>String(m.preview_id||m.id)===String(id));}
   const url=x?.signed_url||x?.preview_url||x?.media_url;if(!x||!url)throw Error(x?.preview_error||'This media file is unavailable.');
   const cr=(state.cache.creations||[]).find(c=>c.id===x.creation_id)||{},path=x.object_path||x.media_path||'',rawType=(x.media_type||'').toLowerCase();
-  const type=rawType.includes('/')?rawType.split('/')[0]:(rawType||(/\.(mp4|webm|mov)(\?|$)/i.test(path)?'video':/\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(path)?'image':'document'));
+  const isPdf=rawType==='application/pdf'||/\.pdf(\?|$)/i.test(path);const type=isPdf?'pdf':rawType.includes('/')?rawType.split('/')[0]:(rawType||(/\.(mp4|webm|mov)(\?|$)/i.test(path)?'video':/\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(path)?'image':'document'));
   const title=cr.title||x.title||x.name||x.creation_title||'Media preview';
   $('mediaModalTitle').textContent=title;$('mediaModalMeta').textContent=(x.kind||type)+' · '+(x.caption||path.split('/').pop()||'');
-  $('mediaModalStage').innerHTML=type==='video'?'<video controls autoplay playsinline preload="metadata" src="'+esc(url)+'"></video>':type==='image'?'<img src="'+esc(url)+'" alt="'+esc(title)+'">':'<iframe title="Uploaded document" src="'+esc(url)+'" style="width:min(100%,1000px);height:75vh;border:0;background:#fff"></iframe>';
+  $('mediaModalStage').innerHTML=type==='video'?'<video controls autoplay playsinline preload="metadata" src="'+esc(url)+'"></video>':type==='image'?'<img src="'+esc(url)+'" alt="'+esc(title)+'">':type==='pdf'?'<iframe title="PDF document reader" src="'+esc(url)+'#toolbar=1&navpanes=1&view=FitH" style="width:min(100%,1100px);height:78vh;border:0;background:#fff"></iframe><a href="'+esc(url)+'" target="_blank" rel="noopener" class="btn secondary smallbtn" style="margin:12px">Open PDF in new tab</a>':'<iframe title="Uploaded document" src="'+esc(url)+'" style="width:min(100%,1000px);height:75vh;border:0;background:#fff"></iframe>';
  }catch(err){$('mediaModalStage').innerHTML='<div style="color:#fff;padding:28px;text-align:center">'+esc(err.message||'Preview unavailable')+'</div>';}
 }
 function closeMediaPreview(){$('mediaModalStage').innerHTML='';$('mediaModal').classList.add('hidden');}
