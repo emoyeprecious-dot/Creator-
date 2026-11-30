@@ -18,7 +18,7 @@
     },
     {
       "source": "/admin.html",
-      "destination": "/admin/",
+      "destination": "/admin/index.html",
       "permanent": false
     },
     {
@@ -120,6 +120,15 @@
         {
           "key": "Cache-Control",
           "value": "no-store, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/admin-worker.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
         }
       ]
     }
