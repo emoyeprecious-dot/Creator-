@@ -37,7 +37,7 @@ async function handler(req,res){
     for(const row of charges){const amount=Number(row.BilledCost??row.billedCost??row.cost??0);const currency=String(row.BillingCurrency??row.billingCurrency??'USD').toUpperCase();const stamp=row.ChargePeriodStart??row.chargePeriodStart??row.UsageStart??row.usageStart??row.ChargePeriodEnd??row.chargePeriodEnd;const month=stamp?String(stamp).slice(0,7):fromDay.slice(0,7);if(Number.isFinite(amount)){const key=currency+'|'+month;totals.set(key,(totals.get(key)||0)+amount);}}
     for(const [key,amount] of totals){const [currency,month]=key.split('|');costs.push({provider:'Vercel',currency,month,amount,source:'Vercel billing charges',actual:true});}
     const total=charges.length+' billing records';
-    const current=fromDay.slice(0,7),currentTotal=[...totals].filter(([key])=>key.endsWith('|'+current)).reduce((n,[,v])=>n+v,0);
+    const current=new Date().toISOString().slice(0,7),currentTotal=[...totals].filter(([key])=>key.endsWith('|'+current)).reduce((n,[,v])=>n+v,0);
     addProvider('Vercel','connected',total,totals.size?currentTotal:null,charges.length?'FOCUS billing charges':'No charge records returned for this period.');
    }catch(e){errors.push('Vercel: '+e.message);addProvider('Vercel','error','Unavailable',null,e.message);}
   })());
