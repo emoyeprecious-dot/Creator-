@@ -146,16 +146,16 @@ function profileName(id){const p=(state.cache.profiles||[]).find(x=>x.id===id);r
  const campaigns=(state.cache.ad_campaigns||[]).filter(x=>x.creator_id===id);
  const total=(rows,key)=>rows.reduce((n,x)=>n+Number(x[key]||0),0);
  const grouped=(rows,key)=>{const map={};rows.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x[key]||0)});return Object.entries(map).map(([c,v])=>c+' '+fmt(v)).join(' · ')||'—'};
- const gross=earned.length?grouped(earned,'gross_amount'):grouped(paid,'base_amount');
+ const gross=earned.length?grouped(earned,'gross_amount'):grouped(paid,'amount');
  const creatorNet=earned.length?grouped(earned,'creator_amount'):grouped(paid,'creator_net_amount');
  const platformFees=earned.length?grouped(earned,'platform_fee'):grouped(paid,'commission_amount');
  const adFees=grouped(charges,'amount');
  const refundsTotal=grouped(refunds,'amount');
- const platformContribution=(()=>{const map={};earned.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.platform_fee||0)});charges.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.amount||0)});refunds.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)-Number(x.amount||0)});return Object.entries(map).map(([c,v])=>c+' '+fmt(v)).join(' · ')||'—'})();
+ const platformContribution=(()=>{const map={};if(earned.length)earned.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.platform_fee||0)});else paid.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.commission_amount||0)+Number(x.flat_fee_amount||0)+Number(x.daily_fee_amount||0)});charges.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.amount||0)});refunds.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)-Number(x.amount||0)});return Object.entries(map).map(([c,v])=>c+' '+fmt(v)).join(' · ')||'—'})();
  const likes=(state.cache.creations||[]).filter(x=>x.creator_id===id).reduce((n,x)=>n+Number(x.likes_count||0),0);
  const subscriptions=(state.cache.subscriptions||[]).filter(x=>x.creator_id===id);
  const paidOut=grouped(payouts.filter(x=>['paid','processed','successful','succeeded','completed'].includes(String(x.status||'').toLowerCase())),'amount');
- const creatorNetAfterFees=(()=>{const map={};earned.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.creator_amount||0)});charges.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)-Number(x.amount||0)});return Object.entries(map).map(([c,v])=>c+' '+fmt(v)).join(' · ')||'—'})();
+ const creatorNetAfterFees=(()=>{const map={};if(earned.length)earned.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.creator_amount||0)});else paid.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)+Number(x.creator_net_amount||0)});charges.forEach(x=>{const c=(x.currency||'NGN').toUpperCase();map[c]=(map[c]||0)-Number(x.amount||0)});return Object.entries(map).map(([c,v])=>c+' '+fmt(v)).join(' · ')||'—'})();
  const adBudget=grouped(campaigns,'budget');
  return {paid,earned,charges,refunds,payouts,follows,campaigns,subscriptions,likes,gross,creatorNet,creatorNetAfterFees,platformFees,adFees,refundsTotal,platformContribution,paidOut,adBudget};
 }
