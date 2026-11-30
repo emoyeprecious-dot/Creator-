@@ -1,4 +1,5 @@
-const CACHE='dense-admin-shell-v1';
-self.addEventListener('install',event=>{event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['/admin/','/admin-manifest.webmanifest','/admin-app-icon.svg']);await self.skipWaiting();})());});
-self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith('dense-admin-shell-')&&key!==CACHE)await caches.delete(key);}await self.clients.claim();})());});
-self.addEventListener('fetch',event=>{const req=event.request,url=new URL(req.url);if(req.method!=='GET'||url.origin!==self.location.origin||req.mode!=='navigate')return;event.respondWith(fetch(req,{cache:'no-store'}).catch(()=>caches.match('/admin/').then(r=>r||Response.error())));});
+const CACHE_PREFIX='dense-admin-shell-';
+const TARGET='https://dense-admin.vercel.app';
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(CACHE_PREFIX))await caches.delete(key);await self.registration.unregister();const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});await Promise.all(clients.filter(client=>{try{const url=new URL(client.url);return url.origin===self.location.origin&&url.pathname.startsWith('/admin/')}catch(_){return false}}).map(client=>client.navigate(TARGET)));})()));
+self.addEventListener('fetch',event=>{const request=event.request,url=new URL(request.url);if(request.method==='GET'&&url.origin===self.location.origin&&url.pathname.startsWith('/admin/')&&request.mode==='navigate')event.respondWith(Promise.resolve(Response.redirect(TARGET,302)));});
