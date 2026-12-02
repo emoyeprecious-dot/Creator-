@@ -202,15 +202,21 @@ async function getPolicy() {
     subscriptionAfrica: 10,
     oneTimeInternational: 10,
     subscriptionInternational: 10,
-    dailyFee: 2000,
-    dailyFeeAfrica: null,
-    dailyFeeInternational: null,
-    dailyFeeCurrency: "USD",
-    dailyFeeScope: "all",
+    dailyFee: 0,
+    dailyFeeAfrica: 0,
+    dailyFeeInternational: 0,
+    dailyFeeAfricaCurrency: "NGN",
+    dailyFeeInternationalCurrency: "USD",
+    dailyFeeCurrency: "NGN",
+    dailyFeeScope: "regional",
     minimumPayout: 0,
     payoutsEnabled: true,
     oneTimeFlatFee: 0,
     subscriptionFlatFee: 0,
+    oneTimeFlatFeeAfrica: 0,
+    oneTimeFlatFeeInternational: 0,
+    subscriptionFlatFeeAfrica: 0,
+    subscriptionFlatFeeInternational: 0,
     flatFeePayer: "creator",
     ...(data?.value || {}),
   };
@@ -418,8 +424,14 @@ async function createCheckout(user: any, body: Record<string, any>) {
   const commissionPercent = Math.max(0, Math.min(100, Number(policy.commissionMode === "global"
     ? (type === "one_time" ? policy.oneTime : policy.subscription)
     : (regionalCommission ?? (type === "one_time" ? policy.oneTime : policy.subscription))) || 0));
-  const flatFeeBase = money(type === "one_time" ? policy.oneTimeFlatFee : policy.subscriptionFlatFee);
-  const flatFeeBaseCurrency = String(policy.flatFeeCurrency || "NGN").toUpperCase();
+  // DENSE platform flat fees use regional base currencies: NGN in Africa, USD internationally.
+  // Creator prices remain in the creator's own configured currency and are converted only for the buyer.
+  const flatFeeBaseCurrency = commissionRegion === "africa" ? "NGN" : "USD";
+  const regionalFlatFee = commissionRegion === "africa"
+    ? (type === "one_time" ? policy.oneTimeFlatFeeAfrica : policy.subscriptionFlatFeeAfrica)
+    : (type === "one_time" ? policy.oneTimeFlatFeeInternational : policy.subscriptionFlatFeeInternational);
+  const legacyFlatFee = type === "one_time" ? policy.oneTimeFlatFee : policy.subscriptionFlatFee;
+  const flatFeeBase = money(regionalFlatFee ?? legacyFlatFee ?? 0);
   const flatFee = flatFeeBase > 0 ? await convertCurrency(flatFeeBase, flatFeeBaseCurrency, currency) : 0;
   const payer = policy.flatFeePayer === "buyer" ? "buyer" : "creator";
   const commission = money(baseAmount * commissionPercent / 100);
@@ -479,11 +491,16 @@ async function quoteAdFee(user: any, body: Record<string, any>) {
   const policy = await getPolicy();
   const hasRegionalFees = policy.dailyFeeAfrica !== null && policy.dailyFeeAfrica !== undefined || policy.dailyFeeInternational !== null && policy.dailyFeeInternational !== undefined;
   const legacyScope = policyScope(policy);
-  const applies = hasRegionalFees || legacyScope === "all" || legacyScope === region;
+  const regionFee = region === "africa" ? policy.dailyFeeAfrica : policy.dailyFeeInternational;
+  const applies = hasRegionalFees
+    ? regionFee !== null && regionFee !== undefined && Number(regionFee) > 0
+    : legacyScope === "all" || legacyScope === region;
   const scope = hasRegionalFees ? "regional" : legacyScope;
   const currencyByCountry: Record<string, string> = { DZ:"DZD",AO:"AOA",BJ:"XOF",BW:"BWP",BF:"XOF",BI:"BIF",CV:"CVE",CM:"XAF",CF:"XAF",TD:"XAF",KM:"KMF",CD:"CDF",CG:"XAF",CI:"XOF",DJ:"DJF",EG:"EGP",GQ:"XAF",ER:"ERN",SZ:"SZL",ET:"ETB",GA:"XAF",GM:"GMD",GH:"GHS",GN:"GNF",GW:"XOF",KE:"KES",LS:"LSL",LR:"LRD",LY:"LYD",MG:"MGA",MW:"MWK",ML:"XOF",MR:"MRU",MU:"MUR",MA:"MAD",MZ:"MZN",NA:"NAD",NE:"XOF",NG:"NGN",RW:"RWF",ST:"STN",SN:"XOF",SC:"SCR",SL:"SLE",SO:"SOS",ZA:"ZAR",SS:"SSP",SD:"SDG",TZ:"TZS",TG:"XOF",TN:"TND",UG:"UGX",ZM:"ZMW",ZW:"USD",US:"USD",GB:"GBP",CA:"CAD",AU:"AUD",NZ:"NZD",IN:"INR",CN:"CNY",JP:"JPY",KR:"KRW",AE:"AED",SA:"SAR",BR:"BRL",MX:"MXN",SG:"SGD",CH:"CHF",TR:"TRY",RU:"RUB",HK:"HKD",ID:"IDR",MY:"MYR",TH:"THB",PH:"PHP",PK:"PKR",BD:"BDT",IL:"ILS",NO:"NOK",SE:"SEK",DK:"DKK",PL:"PLN",CZ:"CZK",HU:"HUF",RO:"RON",BG:"BGN",IS:"ISK" };
   const targetCurrency = currencyByCountry[code] || "USD";
-  const baseCurrency = String(policy.dailyFeeCurrency || "NGN").toUpperCase();
+  // Regional DENSE advertising fees have independent base currencies.
+  // Africa is always configured in NGN; international is always configured in USD.
+  const baseCurrency = region === "africa" ? "NGN" : "USD";
   const unitBase = money(hasRegionalFees
     ? (region === "africa" ? policy.dailyFeeAfrica : policy.dailyFeeInternational) || 0
     : policy.dailyFee || 0);
