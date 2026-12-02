@@ -203,7 +203,7 @@ body{font-size:12px;overflow-x:hidden}
 <div class="field"><label>Storage · USD per GB-month</label><input name="storage_gb_month_usd" type="number" min="0" step="0.000001" placeholder="Provider rate" required></div>
 <div class="field"><label>Cached video delivery · USD per GB</label><input name="cached_egress_gb_usd" type="number" min="0" step="0.000001" placeholder="Provider rate" required></div>
 <div class="field"><label>Uncached delivery · USD per GB</label><input name="uncached_egress_gb_usd" type="number" min="0" step="0.000001" placeholder="Provider rate" required></div>
-<div class="field"><label>Shared database / compute · USD per month</label><input name="database_compute_month_usd" type="number" min="0" step="0.01" placeholder="Monthly allocation" required></div>
+<div class="field"><label>Shared database / compute · USD per month</label><input name="database_compute_month_usd" type="number" min="0" step="0.01" placeholder="Monthly allocation" required></div><div class="field"><label>Supabase base plan · USD per month</label><input name="base_plan_month_usd" type="number" min="0" step="0.01" value="25" required></div><div class="field"><label>Included storage · GB</label><input name="storage_included_gb" type="number" min="0" step="0.1" value="100" required></div><div class="field"><label>Included cached egress · GB</label><input name="cached_egress_included_gb" type="number" min="0" step="0.1" value="250" required></div><div class="field"><label>Included uncached egress · GB</label><input name="uncached_egress_included_gb" type="number" min="0" step="0.1" value="250" required></div>
 <div class="field"><label>Payment processing (%)</label><input name="payment_percent" type="number" min="0" max="100" step="0.001" required></div>
 <div class="field"><label>Fixed payment fee · USD</label><input name="payment_fixed_usd" type="number" min="0" step="0.0001" required></div>
 <div class="field"><label>Rate source / notes</label><input name="source" placeholder="e.g. Supabase Pro pricing, checked date"></div>
@@ -228,7 +228,7 @@ body{font-size:12px;overflow-x:hidden}
 <div class="field"><label>Image count limit</label><input name="image_count" type="number" min="0" step="1" value="20" required></div>
 <div class="field"><label>Average video size · MB (cost model)</label><input name="average_video_mb" type="number" min="0" step="1" value="80" required></div>
 <div class="field"><label>Views per video / month</label><input name="views_per_video" type="number" min="0" step="1" value="100" required></div>
-<div class="field"><label>Average watch / download (%)</label><input name="average_watch_percent" type="number" min="0" max="100" step="1" value="60" required></div>
+<div class="field"><label>Average watch / download (%)</label><input name="average_watch_percent" type="number" min="0" max="100" step="1" value="60" required></div><div class="field"><label>Cached delivery share (%)</label><input name="cached_delivery_percent" type="number" min="0" max="100" step="1" value="80" required></div>
 <div class="field"><label>Expected creators sharing fixed cost</label><input name="expected_creators" type="number" min="1" step="1" value="100" required></div>
 <div class="field"><label>Sort order</label><input name="sort_order" type="number" step="1" value="0"></div>
 <div class="field"><label>Plan visibility</label><select name="is_public"><option value="true">Visible to creators</option><option value="false">Hidden / draft</option></select></div>
