@@ -3,7 +3,7 @@
   "name": "Dense",
   "short_name": "Dense",
   "description": "Dense creator platform showcase.",
-  "start_url": "/",
+  "start_url": "/creator-portal.html",
   "scope": "/",
   "display": "standalone",
   "display_override": [
