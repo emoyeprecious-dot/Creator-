@@ -21,7 +21,7 @@
       if (!window.supabase || typeof window.supabase.createClient !== "function") {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+          script.src = "/api/supabase-sdk";
           script.onload = resolve;
           script.onerror = () => reject(new Error("Supabase client library could not be loaded."));
           document.head.appendChild(script);
